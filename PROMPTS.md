@@ -145,7 +145,7 @@ Done when: ingest works end-to-end on fixtures and against at least 2 real citie
 
 ---
 
-## Prompt 7 — RTCI, FBI CDE, and Census ingestion
+## Prompt 7 — RTCI, FBI CDE, and Census ingestion — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4 and PRD.md §4.1, §5.6 (RTCI national).
@@ -164,7 +164,7 @@ Done when: national ingest runs locally and the FBI sanity report is generated f
 
 ---
 
-## Prompt 8 — Google Trends exposure index
+## Prompt 8 — Google Trends exposure index — ✅ DONE (2026-11-20; GTA 6 post window pending until the first complete week after launch)
 
 ```
 Read CLAUDE.md §4 and PRD.md §4.5, §5.4.

@@ -269,6 +269,258 @@ def ingest_cities_cmd(
     raise typer.Exit(summary.exit_code)
 
 
+@ingest_app.command("national")
+def ingest_national_cmd(
+    force: Annotated[
+        bool, typer.Option("--force", help="Fetch RTCI even if already fetched this month.")
+    ] = False,
+    fbi: Annotated[
+        bool, typer.Option("--fbi", help="Also fetch FBI CDE counts and write the sanity report.")
+    ] = False,
+    fbi_from: Annotated[int, typer.Option("--fbi-from", help="First FBI year.")] = 2021,
+    fbi_to: Annotated[
+        int | None, typer.Option("--fbi-to", help="Last FBI year (default: last year).")
+    ] = None,
+    city: Annotated[
+        list[str] | None, typer.Option("--city", help="FBI: only these slugs (repeatable).")
+    ] = None,
+    root: Annotated[
+        Path | None, typer.Option("--root", help="Repository root (default: auto-detect).")
+    ] = None,
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """LIVE: RTCI national monthly (monthly cadence) + Census population; FBI with --fbi."""
+    import datetime as dt
+
+    from gta6fx.config.registry import default_cities, default_offenses
+    from gta6fx.config.settings import Settings
+    from gta6fx.db.postgres import make_engine, postgres_repos
+    from gta6fx.ingest.city_ingest import included_cities, load_packaged_verified
+    from gta6fx.ingest.fbi import FbiClient
+    from gta6fx.ingest.http import make_http_client
+    from gta6fx.ingest.national import (
+        SourceOutcome,
+        ingest_census,
+        ingest_fbi,
+        ingest_rtci,
+    )
+    from gta6fx.transform.sanity import REPORT_FILE, render_report
+
+    settings = Settings()
+    now = dt.datetime.now(dt.UTC)
+    offenses = default_offenses()
+    cities = default_cities()
+    try:
+        targets = [c for c, _ in included_cities(cities, load_packaged_verified(), city)]
+    except KeyError as exc:
+        typer.echo(f"error: {exc.args[0]}", err=True)
+        raise typer.Exit(2) from exc
+    if fbi and settings.fbi_api_key is None:
+        typer.echo("error: --fbi needs FBI_API_KEY (free key from api.data.gov)", err=True)
+        raise typer.Exit(2)
+
+    def show(o: SourceOutcome) -> None:
+        state = o.status or "skipped"
+        typer.echo(f"{state:7} {o.source:28} {o.error or o.detail}")
+
+    try:
+        engine = make_engine(_db_url(database_url))
+        repos = postgres_repos(engine)
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    failed = 0
+    try:
+        with make_http_client(settings.repo_url) as http:
+            for outcome in (
+                ingest_rtci(http, repos, offenses, now=now, force=force),
+                ingest_census(repos, targets, now=now),
+            ):
+                show(outcome)
+                failed += outcome.status == "error"
+            if fbi:
+                assert settings.fbi_api_key is not None
+                client = FbiClient(http, settings.fbi_api_key.get_secret_value())
+                res = ingest_fbi(
+                    client,
+                    repos,
+                    targets,
+                    offenses,
+                    first_year=fbi_from,
+                    last_year=fbi_to or now.year - 1,
+                    now=now,
+                    on_city=show,
+                )
+                failed += sum(o.status == "error" for o in res.outcomes)
+                warns = sum(r.warn for r in res.sanity)
+                typer.echo(
+                    f"FBI: {res.requests} requests, {len(res.sanity)} comparisons, "
+                    f"{warns} outside 0.7-1.3"
+                )
+                if not city:
+                    try:
+                        repo_root = find_repo_root(root)
+                    except ExportError as exc:
+                        typer.echo(f"error: {exc}", err=True)
+                        raise typer.Exit(2) from exc
+                    report = repo_root / REPORT_FILE
+                    report.parent.mkdir(parents=True, exist_ok=True)
+                    report.write_text(
+                        render_report(res.sanity, res.statuses, as_of=now.date()), encoding="utf-8"
+                    )
+                    typer.echo(f"wrote {REPORT_FILE}")
+    finally:
+        engine.dispose()
+    raise typer.Exit(1 if failed else 0)
+
+
+@ingest_app.command("census")
+def ingest_census_cmd(
+    refresh: Annotated[
+        bool,
+        typer.Option(
+            "--refresh", help="LIVE: download Census PEP and rewrite config/population.csv."
+        ),
+    ] = False,
+    root: Annotated[
+        Path | None, typer.Option("--root", help="Repository root (default: auto-detect).")
+    ] = None,
+) -> None:
+    """Show (or with --refresh, rebuild) the committed Census population file."""
+    from gta6fx.config.registry import default_cities
+    from gta6fx.config.settings import Settings
+    from gta6fx.ingest.census import (
+        PEP_URL,
+        POPULATION_FILE,
+        build_population_rows,
+        dump_population_csv,
+        load_population,
+        parse_pep,
+    )
+    from gta6fx.ingest.http import make_http_client
+
+    if refresh:
+        with make_http_client(Settings().repo_url) as http:
+            raw = http.get(PEP_URL).content.decode("latin-1")
+        rows = build_population_rows(parse_pep(raw), default_cities().cities)
+        try:
+            repo_root = find_repo_root(root)
+        except ExportError as exc:
+            typer.echo(f"error: {exc}", err=True)
+            raise typer.Exit(2) from exc
+        (repo_root / POPULATION_FILE).write_text(dump_population_csv(rows), encoding="utf-8")
+        typer.echo(f"wrote {POPULATION_FILE} ({len(rows)} rows, vintage {rows[0].year})")
+        return
+    for r in load_population():
+        typer.echo(f"{r.kind:5} {r.key:22} {r.year} {r.population:>11,}  {r.name}")
+
+
+@ingest_app.command("trends")
+def ingest_trends_cmd(
+    game: Annotated[
+        list[str] | None,
+        typer.Option("--game", help="GTA6 and/or GTAV (repeatable; default both)."),
+    ] = None,
+    force: Annotated[bool, typer.Option("--force", help="Ignore the 6-day cache.")] = False,
+    from_csv: Annotated[
+        Path | None,
+        typer.Option(
+            "--from-csv",
+            help="Import a Trends website CSV instead (needs one --game and --window).",
+        ),
+    ] = None,
+    window: Annotated[
+        str | None, typer.Option("--window", help="pre or post (with --from-csv).")
+    ] = None,
+    max_requests: Annotated[
+        int, typer.Option("--max-requests", help="Request budget for this run.")
+    ] = 10,
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """LIVE: Google Trends interest by state for the pre/post windows (PRD §4.5)."""
+    import datetime as dt
+
+    from gta6fx.config.settings import Settings
+    from gta6fx.db.postgres import make_engine, postgres_repos
+    from gta6fx.ingest.http import make_http_client
+    from gta6fx.ingest.trends import (
+        GAMES,
+        GoogleTrendsWebClient,
+        RequestBudget,
+        TrendsError,
+        WindowOutcome,
+        exposure_z,
+        import_csv,
+        ingest_trends,
+        missing_states,
+        stored_values,
+        top_states,
+    )
+
+    games = [g.upper() for g in (game or ["GTA6", "GTAV"])]
+    unknown = [g for g in games if g not in GAMES]
+    if unknown:
+        typer.echo(f"error: unknown game(s) {', '.join(unknown)} (use GTA6 or GTAV)", err=True)
+        raise typer.Exit(2)
+    if from_csv is not None and (len(games) != 1 or window not in ("pre", "post")):
+        typer.echo("error: --from-csv needs exactly one --game and --window pre|post", err=True)
+        raise typer.Exit(2)
+
+    def show(o: WindowOutcome) -> None:
+        typer.echo(f"{o.status:7} {o.game} {o.window:4} {o.detail}")
+        if o.values:
+            top = ", ".join(f"{s} {v}" for s, v in top_states(o.values))
+            typer.echo(f"        top: {top}; no data: {', '.join(missing_states(o.values)) or '-'}")
+
+    now = dt.datetime.now(dt.UTC)
+    try:
+        engine = make_engine(_db_url(database_url))
+        repos = postgres_repos(engine)
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    failed = 0
+    try:
+        if from_csv is not None:
+            try:
+                outcome = import_csv(
+                    from_csv.read_text(encoding="utf-8-sig"),
+                    game=games[0],
+                    window=window,  # type: ignore[arg-type]
+                    repo=repos.trends,
+                    freshness=repos.freshness,
+                    now=now,
+                )
+            except (OSError, TrendsError) as exc:
+                typer.echo(f"error: {exc}", err=True)
+                raise typer.Exit(1) from exc
+            show(outcome)
+        else:
+            settings = Settings()
+            with make_http_client(settings.repo_url, max_retries=3) as http:
+                client = GoogleTrendsWebClient(http, RequestBudget(max_requests))
+                outcomes = ingest_trends(
+                    client,
+                    repos.trends,
+                    repos.freshness,
+                    games,
+                    now=now,
+                    force=force,
+                    on_window=show,
+                )
+            failed = sum(o.status == "error" for o in outcomes)
+            typer.echo(f"{client.budget.used}/{max_requests} requests used")
+        for g in games:
+            z = exposure_z(stored_values(repos.trends, g, "post"))
+            have = sorted((v, s) for s, v in z.items() if v is not None)
+            if have:
+                typer.echo(
+                    f"{g} post exposure z: min {have[0][1]} {have[0][0]:+.2f}, "
+                    f"max {have[-1][1]} {have[-1][0]:+.2f} ({len(have)} states)"
+                )
+    finally:
+        engine.dispose()
+    raise typer.Exit(1 if failed else 0)
+
+
 def _version_callback(value: bool) -> None:
     if value:
         typer.echo(f"gta6fx {__version__}")

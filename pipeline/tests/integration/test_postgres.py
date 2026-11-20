@@ -27,6 +27,7 @@ EXPECTED_TABLES = {
     "rtci_monthly",
     "fbi_annual",
     "trends_state",
+    "states",
     "model_runs",
     "model_results",
     "ai_summaries",

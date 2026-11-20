@@ -55,6 +55,8 @@ cities:
     offense_field: fbi_code # primary_type mixes simple and aggravated assault
     id_field: id
     history_start: 2001-01-01
+    ori: ILCPD0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "1714000" # Census PEP place
     offense_map:
       - { match: "01A", group: homicide }
       - { match: "03", group: robbery }
@@ -80,6 +82,8 @@ cities:
     offense_field: incident_subcategory # incident_category mixes simple/aggravated assault
     id_field: incident_id # one row per incident code; dedup on (incident_id, group)
     history_start: 2018-01-01
+    ori: CA0380100 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "0667000" # Census PEP place
     offense_map:
       - { match: "Homicide", group: homicide }
       - { match: "Aggravated Assault", group: aggravated_assault }
@@ -103,6 +107,8 @@ cities:
     offense_field: nibrs_offense_code
     id_field: report_number # one row per offense; dedup on (report_number, group)
     history_start: 2008-01-01
+    ori: WASPD0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "5363000" # Census PEP place
     offense_map: *nibrs_codes
     notes: Contains placeholder dates (1900-01-01); the training-window filter excludes them.
 
@@ -121,6 +127,8 @@ cities:
     offense_field: category_description # UCR Part I category; null for other offenses
     id_field: incident_report_number
     history_start: 2003-01-01
+    ori: TX2270100 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "4805000" # Census PEP place
     offense_map:
       - { match: "Murder", group: homicide }
       - { match: "Aggravated Assault", group: aggravated_assault }
@@ -145,6 +153,8 @@ cities:
     offense_field: nibrs_code
     id_field: incidentnum
     history_start: 2014-06-01
+    ori: TXDPD0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "4819000" # Census PEP place
     offense_map: *nibrs_codes
     notes: Full volume from mid-2014; a handful of earlier records exist.
 
@@ -163,6 +173,8 @@ cities:
     offense_field: starscategory
     id_field: reportnumber
     history_start: 2020-01-01
+    ori: OHCIP0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "3915000" # Census PEP place
     offense_map:
       - { match: "Homicide", group: homicide }
       - { match: "Aggravated Assault", group: aggravated_assault }
@@ -187,6 +199,8 @@ cities:
     offense_field: nibrs_code
     id_field: incident_id
     history_start: 2016-07-01
+    ori: MD0160400 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "24031" # Census PEP county
     offense_map: *nibrs_codes
 
   - slug: oakland
@@ -204,6 +218,8 @@ cities:
     offense_field: crimetype
     id_field: casenumber
     history_start: 2018-01-01
+    ori: CA0010900 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "0653000" # Census PEP place
     offense_map:
       - { match: "FELONY ASSAULT", group: aggravated_assault }
       - { match: "ROBBERY", group: robbery }
@@ -281,6 +297,8 @@ cities:
     offense_field: ibrs
     id_field: report
     history_start: 2021-01-01
+    ori: MOKPD0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "2938000" # Census PEP place
     offense_map: *nibrs_codes
     archives:
       - { dataset_ref: data.kcmo.org/w795-ffu6, covers_until: 2021-12-31, id_field: report_no } # 2021
@@ -321,6 +339,8 @@ cities:
     offense_field: OFFENSE_CATEGORY_ID
     id_field: INCIDENT_ID
     history_start: 2021-01-01
+    ori: CODPD0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "0820000" # Census PEP place
     offense_map:
       - { match: murder, group: homicide }
       - { match: aggravated-assault, group: aggravated_assault }
@@ -348,6 +368,8 @@ cities:
     offense_field: NIBRS_Code # values carry trailing spaces ("13A "); the mapper trims
     id_field: Case_Number
     history_start: 2019-01-01
+    ori: MN0271100 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "2743000" # Census PEP place
     offense_map: *nibrs_codes
 
   - slug: nashville
@@ -365,6 +387,8 @@ cities:
     offense_field: Offense_NIBRS
     id_field: Incident_Number
     history_start: 2019-01-01
+    ori: TN0190100 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "4752006" # Census PEP place
     offense_map: *nibrs_codes
     notes: One row per victim and offense; ingest dedups on (incident, offense group).
 
@@ -383,6 +407,8 @@ cities:
     offense_field: offense_category
     id_field: crime_id
     history_start: 2017-01-01
+    ori: MI8234900 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "2622000" # Census PEP place
     offense_map:
       - { match: HOMICIDE, group: homicide } # JUSTIFIABLE HOMICIDE is a separate category
       - { match: AGGRAVATED ASSAULT, group: aggravated_assault }
@@ -406,6 +432,8 @@ cities:
     offense_field: OFFENSE
     id_field: CCN
     history_start: 2010-01-01
+    ori: DCMPD0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "1150000" # Census PEP place
     offense_map:
       - { match: HOMICIDE, group: homicide }
       - { match: ASSAULT W/DANGEROUS WEAPON, group: aggravated_assault }
@@ -490,6 +518,8 @@ cities:
     offense_field: ucr_general
     id_field: dc_key
     history_start: 2006-01-01
+    ori: PAPEP0000 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "4260000" # Census PEP place
     offense_map:
       - { match: "100", group: homicide } # Homicide - Criminal
       - { match: "300", group: robbery }
@@ -515,6 +545,8 @@ cities:
     offense_field: OFFENSE_CODE
     id_field: INCIDENT_NUMBER
     history_start: 2021-01-01
+    ori: MA0130100 # FBI agency ORI (verified via FBI CDE / Crime Index, 2026-11-20)
+    census_geoid: "2507000" # Census PEP place
     offense_map:
       - { match: "111", group: homicide } # murder, non-negligent manslaughter
       - { match: "301", group: robbery }

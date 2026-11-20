@@ -10,16 +10,20 @@ from typing import Any, cast
 from sqlalchemy import Engine, create_engine, delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
 
 from gta6fx.db.models import (
     AiSummaryRow,
     AiUsageRow,
     CityRow,
     DailyCountRow,
+    FbiAnnualRow,
     ModelResultRow,
     ModelRunRow,
     OffenseMappingRow,
+    RtciMonthlyRow,
     SourceFreshnessRow,
+    StateRow,
     TrendsStateRow,
 )
 from gta6fx.db.records import (
@@ -27,12 +31,15 @@ from gta6fx.db.records import (
     AiUsageRecord,
     CityRecord,
     DailyCount,
+    FbiAnnualRecord,
     FreshnessRecord,
     FreshnessStatusStr,
     OffenseMappingRecord,
     ResultRecord,
+    RtciMonthlyRecord,
     RunRecord,
     RunStatus,
+    StateRecord,
     TrendsRecord,
     TrendsWindow,
     month_bounds,
@@ -533,6 +540,144 @@ class PgAiUsageRepo:
         return self.cost_between(start, now + dt.timedelta(microseconds=1))
 
 
+# --------------------------------------------------------------------------------------
+# national sources: RTCI, FBI CDE, states
+# --------------------------------------------------------------------------------------
+
+
+class PgRtciRepo:
+    def __init__(self, engine: Engine) -> None:
+        self._engine = engine
+
+    def upsert(self, rows: Iterable[RtciMonthlyRecord]) -> int:
+        values = [
+            {
+                "month": r.month,
+                "offense_group": r.offense_group,
+                "count": r.count,
+                "n_agencies": r.n_agencies,
+                "fetched_at": r.fetched_at,
+            }
+            for r in rows
+        ]
+        if not values:
+            return 0
+        stmt = pg_insert(RtciMonthlyRow).values(values)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["month", "offense_group"],
+            set_={c: stmt.excluded[c] for c in ("count", "n_agencies", "fetched_at")},
+        )
+        with self._engine.begin() as conn:
+            conn.execute(stmt)
+        return len(values)
+
+    def series(
+        self, offense_group: str, start: dt.date, end: dt.date
+    ) -> builtins.list[RtciMonthlyRecord]:
+        t = RtciMonthlyRow
+        stmt = (
+            select(t.month, t.offense_group, t.count, t.fetched_at, t.n_agencies)
+            .where(t.offense_group == offense_group, t.month.between(start, end))
+            .order_by(t.month)
+        )
+        with self._engine.connect() as conn:
+            return [RtciMonthlyRecord(*r) for r in conn.execute(stmt)]
+
+    def latest_month(self) -> dt.date | None:
+        with self._engine.connect() as conn:
+            value = conn.execute(select(func.max(RtciMonthlyRow.month))).scalar()
+        return value
+
+    def last_fetched(self) -> dt.datetime | None:
+        with self._engine.connect() as conn:
+            value = conn.execute(select(func.max(RtciMonthlyRow.fetched_at))).scalar()
+        return value
+
+
+class PgFbiRepo:
+    def __init__(self, engine: Engine) -> None:
+        self._engine = engine
+
+    def upsert(self, rows: Iterable[FbiAnnualRecord]) -> int:
+        values = []
+        for r in rows:
+            if r.count < 0:
+                raise RepoError("count must be >= 0")
+            values.append(
+                {
+                    "ori": r.ori,
+                    "year": r.year,
+                    "offense_group": r.offense_group,
+                    "city_slug": r.city_slug,
+                    "count": r.count,
+                    "fetched_at": r.fetched_at,
+                }
+            )
+        if not values:
+            return 0
+        stmt = pg_insert(FbiAnnualRow).values(values)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["ori", "year", "offense_group"],
+            set_={c: stmt.excluded[c] for c in ("city_slug", "count", "fetched_at")},
+        )
+        try:
+            with self._engine.begin() as conn:
+                conn.execute(stmt)
+        except IntegrityError as exc:
+            raise RepoError("unknown city in FBI rows") from exc
+        return len(values)
+
+    def list(self, *, city_slug: str | None = None) -> builtins.list[FbiAnnualRecord]:
+        t = FbiAnnualRow
+        stmt = select(t.ori, t.year, t.offense_group, t.count, t.fetched_at, t.city_slug).order_by(
+            t.ori, t.year, t.offense_group
+        )
+        if city_slug is not None:
+            stmt = stmt.where(t.city_slug == city_slug)
+        with self._engine.connect() as conn:
+            return [FbiAnnualRecord(*r) for r in conn.execute(stmt)]
+
+
+class PgStatesRepo:
+    def __init__(self, engine: Engine) -> None:
+        self._engine = engine
+
+    def upsert(self, rows: Iterable[StateRecord]) -> int:
+        values = [
+            {
+                "abbr": r.abbr,
+                "fips": r.fips,
+                "name": r.name,
+                "population": r.population,
+                "population_year": r.population_year,
+            }
+            for r in rows
+        ]
+        if not values:
+            return 0
+        stmt = pg_insert(StateRow).values(values)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["abbr"],
+            set_={c: stmt.excluded[c] for c in ("fips", "name", "population", "population_year")},
+        )
+        try:
+            with self._engine.begin() as conn:
+                conn.execute(stmt)
+        except IntegrityError as exc:
+            raise RepoError("state fips already used by another state") from exc
+        return len(values)
+
+    def get(self, abbr: str) -> StateRecord | None:
+        with self._engine.connect() as conn:
+            row = conn.execute(select(StateRow.__table__).where(StateRow.abbr == abbr)).first()
+        return StateRecord(*row) if row else None
+
+    def list(self) -> builtins.list[StateRecord]:
+        with self._engine.connect() as conn:
+            rows = conn.execute(select(StateRow.__table__).order_by(StateRow.abbr))
+            return [StateRecord(*r) for r in rows]
+
+
 def postgres_repos(engine: Engine) -> Repositories:
     return Repositories(
         cities=PgCitiesRepo(engine),
@@ -543,6 +688,9 @@ def postgres_repos(engine: Engine) -> Repositories:
         results=PgResultsRepo(engine),
         ai_summaries=PgAiSummaryRepo(engine),
         ai_usage=PgAiUsageRepo(engine),
+        rtci=PgRtciRepo(engine),
+        fbi=PgFbiRepo(engine),
+        states=PgStatesRepo(engine),
     )
 
 

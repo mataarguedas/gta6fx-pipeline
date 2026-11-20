@@ -13,11 +13,14 @@ from gta6fx.db.records import (
     AiUsageRecord,
     CityRecord,
     DailyCount,
+    FbiAnnualRecord,
     FreshnessRecord,
     OffenseMappingRecord,
     ResultRecord,
+    RtciMonthlyRecord,
     RunRecord,
     RunStatus,
+    StateRecord,
     TrendsRecord,
     TrendsWindow,
     month_bounds,
@@ -253,10 +256,81 @@ class InMemoryAiUsageRepo:
         return self.cost_between(start, now + dt.timedelta(microseconds=1))
 
 
+class InMemoryRtciRepo:
+    def __init__(self) -> None:
+        self._rows: dict[tuple[dt.date, str], RtciMonthlyRecord] = {}
+
+    def upsert(self, rows: Iterable[RtciMonthlyRecord]) -> int:
+        n = 0
+        for r in rows:
+            self._rows[(r.month, r.offense_group)] = r
+            n += 1
+        return n
+
+    def series(
+        self, offense_group: str, start: dt.date, end: dt.date
+    ) -> builtins.list[RtciMonthlyRecord]:
+        out = [r for (m, o), r in self._rows.items() if o == offense_group and start <= m <= end]
+        return sorted(out, key=lambda r: r.month)
+
+    def latest_month(self) -> dt.date | None:
+        return max((m for m, _ in self._rows), default=None)
+
+    def last_fetched(self) -> dt.datetime | None:
+        return max((r.fetched_at for r in self._rows.values()), default=None)
+
+
+class InMemoryFbiRepo:
+    def __init__(self, cities: InMemoryCitiesRepo | None = None) -> None:
+        self._cities = cities
+        self._rows: dict[tuple[str, int, str], FbiAnnualRecord] = {}
+
+    def upsert(self, rows: Iterable[FbiAnnualRecord]) -> int:
+        n = 0
+        for r in rows:
+            if r.count < 0:
+                raise RepoError("count must be >= 0")
+            if (
+                r.city_slug is not None
+                and self._cities is not None
+                and self._cities.get(r.city_slug) is None
+            ):
+                raise RepoError(f"unknown city {r.city_slug!r}")
+            self._rows[(r.ori, r.year, r.offense_group)] = r
+            n += 1
+        return n
+
+    def list(self, *, city_slug: str | None = None) -> builtins.list[FbiAnnualRecord]:
+        rows = [r for r in self._rows.values() if city_slug is None or r.city_slug == city_slug]
+        return sorted(rows, key=lambda r: (r.ori, r.year, r.offense_group))
+
+
+class InMemoryStatesRepo:
+    def __init__(self) -> None:
+        self._rows: dict[str, StateRecord] = {}
+
+    def upsert(self, rows: Iterable[StateRecord]) -> int:
+        n = 0
+        for r in rows:
+            clash = [s for s in self._rows.values() if s.fips == r.fips and s.abbr != r.abbr]
+            if clash:
+                raise RepoError(f"fips {r.fips!r} already used by {clash[0].abbr}")
+            self._rows[r.abbr] = r
+            n += 1
+        return n
+
+    def get(self, abbr: str) -> StateRecord | None:
+        return self._rows.get(abbr)
+
+    def list(self) -> builtins.list[StateRecord]:
+        return sorted(self._rows.values(), key=lambda r: r.abbr)
+
+
 def memory_repos() -> Repositories:
     runs = InMemoryRunsRepo()
+    cities = InMemoryCitiesRepo()
     return Repositories(
-        cities=InMemoryCitiesRepo(),
+        cities=cities,
         daily_counts=InMemoryDailyCountsRepo(),
         freshness=InMemoryFreshnessRepo(),
         trends=InMemoryTrendsRepo(),
@@ -264,4 +338,7 @@ def memory_repos() -> Repositories:
         results=InMemoryResultsRepo(runs),
         ai_summaries=InMemoryAiSummaryRepo(),
         ai_usage=InMemoryAiUsageRepo(),
+        rtci=InMemoryRtciRepo(),
+        fbi=InMemoryFbiRepo(cities),
+        states=InMemoryStatesRepo(),
     )

@@ -13,11 +13,14 @@ from gta6fx.db.records import (
     AiUsageRecord,
     CityRecord,
     DailyCount,
+    FbiAnnualRecord,
     FreshnessRecord,
     OffenseMappingRecord,
     ResultRecord,
+    RtciMonthlyRecord,
     RunRecord,
     RunStatus,
+    StateRecord,
     TrendsRecord,
     TrendsWindow,
 )
@@ -78,6 +81,36 @@ class TrendsRepo(Protocol):
 
 
 @runtime_checkable
+class RtciRepo(Protocol):
+    def upsert(self, rows: Iterable[RtciMonthlyRecord]) -> int: ...
+    def series(
+        self, offense_group: str, start: dt.date, end: dt.date
+    ) -> builtins.list[RtciMonthlyRecord]:
+        """Months with ``start <= month <= end``, ordered by month."""
+        ...
+
+    def latest_month(self) -> dt.date | None: ...
+    def last_fetched(self) -> dt.datetime | None: ...
+
+
+@runtime_checkable
+class FbiRepo(Protocol):
+    def upsert(self, rows: Iterable[FbiAnnualRecord]) -> int: ...
+    def list(self, *, city_slug: str | None = None) -> builtins.list[FbiAnnualRecord]:
+        """Ordered by (ori, year, offense_group)."""
+        ...
+
+
+@runtime_checkable
+class StatesRepo(Protocol):
+    def upsert(self, rows: Iterable[StateRecord]) -> int: ...
+    def get(self, abbr: str) -> StateRecord | None: ...
+    def list(self) -> builtins.list[StateRecord]:
+        """Ordered by abbr."""
+        ...
+
+
+@runtime_checkable
 class RunsRepo(Protocol):
     def start(self, run: RunRecord) -> None: ...
     def finish(
@@ -131,6 +164,9 @@ class Repositories:
     results: ResultsRepo
     ai_summaries: AiSummaryRepo
     ai_usage: AiUsageRepo
+    rtci: RtciRepo
+    fbi: FbiRepo
+    states: StatesRepo
 
 
 class RepoError(RuntimeError):

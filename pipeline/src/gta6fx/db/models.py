@@ -154,6 +154,18 @@ class FbiAnnualRow(Base):
     __table_args__ = (CheckConstraint(_in("offense_group", OFFENSES), name="offense_group"),)
 
 
+class StateRow(Base):
+    """US states + DC with Census PEP population (PRD §4.1)."""
+
+    __tablename__ = "states"
+
+    abbr: Mapped[str] = mapped_column(String(2), primary_key=True)
+    fips: Mapped[str] = mapped_column(String(2), unique=True)
+    name: Mapped[str] = mapped_column(String(64))
+    population: Mapped[int | None] = mapped_column(Integer)
+    population_year: Mapped[int | None] = mapped_column(Integer)
+
+
 class TrendsStateRow(Base):
     __tablename__ = "trends_state"
 

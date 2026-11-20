@@ -1,0 +1,69 @@
+# GENERATED from Census PEP by `gta6fx ingest census --refresh`. Do not edit.
+kind,key,name,geoid,year,population
+state,AK,Alaska,02,2025,737270
+state,AL,Alabama,01,2025,5193088
+state,AR,Arkansas,05,2025,3114791
+state,AZ,Arizona,04,2025,7623818
+state,CA,California,06,2025,39355309
+state,CO,Colorado,08,2025,6012561
+state,CT,Connecticut,09,2025,3688496
+state,DC,District of Columbia,11,2025,693645
+state,DE,Delaware,10,2025,1059952
+state,FL,Florida,12,2025,23462518
+state,GA,Georgia,13,2025,11302748
+state,HI,Hawaii,15,2025,1432820
+state,IA,Iowa,19,2025,3238387
+state,ID,Idaho,16,2025,2029733
+state,IL,Illinois,17,2025,12719141
+state,IN,Indiana,18,2025,6973333
+state,KS,Kansas,20,2025,2977220
+state,KY,Kentucky,21,2025,4606864
+state,LA,Louisiana,22,2025,4618189
+state,MA,Massachusetts,25,2025,7154084
+state,MD,Maryland,24,2025,6265347
+state,ME,Maine,23,2025,1414874
+state,MI,Michigan,26,2025,10127884
+state,MN,Minnesota,27,2025,5830405
+state,MO,Missouri,29,2025,6270541
+state,MS,Mississippi,28,2025,2954160
+state,MT,Montana,30,2025,1144694
+state,NC,North Carolina,37,2025,11197968
+state,ND,North Dakota,38,2025,799358
+state,NE,Nebraska,31,2025,2018006
+state,NH,New Hampshire,33,2025,1415342
+state,NJ,New Jersey,34,2025,9548215
+state,NM,New Mexico,35,2025,2125498
+state,NV,Nevada,32,2025,3282188
+state,NY,New York,36,2025,20002427
+state,OH,Ohio,39,2025,11900510
+state,OK,Oklahoma,40,2025,4123288
+state,OR,Oregon,41,2025,4273586
+state,PA,Pennsylvania,42,2025,13059432
+state,RI,Rhode Island,44,2025,1114521
+state,SC,South Carolina,45,2025,5570274
+state,SD,South Dakota,46,2025,935094
+state,TN,Tennessee,47,2025,7315076
+state,TX,Texas,48,2025,31709821
+state,UT,Utah,49,2025,3538904
+state,VA,Virginia,51,2025,8880107
+state,VT,Vermont,50,2025,644663
+state,WA,Washington,53,2025,8001020
+state,WI,Wisconsin,55,2025,5972787
+state,WV,West Virginia,54,2025,1766147
+state,WY,Wyoming,56,2025,588753
+city,austin,Austin city,4805000,2025,1002632
+city,boston,Boston city,2507000,2025,672973
+city,chicago,Chicago city,1714000,2025,2731585
+city,cincinnati,Cincinnati city,3915000,2025,314367
+city,dallas,Dallas city,4819000,2025,1329491
+city,denver,Denver city,0820000,2025,740613
+city,detroit,Detroit city,2622000,2025,649095
+city,kansas-city-mo,Kansas City city,2938000,2025,521220
+city,minneapolis,Minneapolis city,2743000,2025,430324
+city,montgomery-county-md,Montgomery County,24031,2025,1074582
+city,nashville,Nashville-Davidson metropolitan government (balance),4752006,2025,721074
+city,oakland,Oakland city,0653000,2025,440838
+city,philadelphia,Philadelphia city,4260000,2025,1574281
+city,san-francisco,San Francisco city,0667000,2025,826079
+city,seattle,Seattle city,5363000,2025,784777
+city,washington-dc,Washington city,1150000,2025,693645

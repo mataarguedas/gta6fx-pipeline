@@ -28,11 +28,12 @@ You are working on a portfolio web app that estimates **whether reported US crim
 ├── pipeline/
 │   ├── src/gta6fx/
 │   │   ├── cli.py             # `gta6fx` Typer CLI
-│   │   ├── config/            # settings, cities.yaml (+ generated cities.verified.yaml), offenses.yaml, registry.py
+│   │   ├── config/            # settings, cities.yaml (+ generated cities.verified.yaml), offenses.yaml, population.csv (generated), registry.py
 │   │   ├── cities_verify.py   # PRD §4.3 inclusion rules, verified file + report
+│   │   ├── sources.py         # data-source attribution registry (bundle.sources)
 │   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
-│   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py, archive.py (raw Parquet), city_ingest.py; rtci; fbi; census; trends
-│   │   ├── transform/         # mapping.py (offense map), aggregation, calendar features, granularity chooser
+│   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py, archive.py (raw Parquet), city_ingest.py; rtci.py, fbi.py, census.py, national.py, trends.py
+│   │   ├── transform/         # mapping.py (offense map), aggregation, sanity.py (FBI check), calendar features, granularity chooser
 │   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
 │   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
 │   │   ├── publish/           # bundle builder, atomic publish, revalidate webhook
@@ -64,6 +65,11 @@ uv run gta6fx cities verify               # LIVE: apply PRD §4.3 rules; writes 
 uv run gta6fx cities verify --city denver # LIVE: check one city, print only
 uv run gta6fx ingest cities              # LIVE: incremental pull (last date - 60d re-pull) -> raw Parquet + daily_counts
 uv run gta6fx ingest cities --city chicago --backfill   # LIVE: full history (2011 if GTA V eligible), resumable
+uv run gta6fx ingest national            # LIVE: RTCI monthly (skips if fetched this month; --force) + Census population
+uv run gta6fx ingest national --fbi      # LIVE: + FBI CDE annual counts (FBI_API_KEY) and docs/fbi-sanity.md
+uv run gta6fx ingest census --refresh    # LIVE: rebuild config/population.csv from Census PEP
+uv run gta6fx ingest trends              # LIVE: Google Trends by state, pre/post windows (6-day cache, <=10 requests)
+uv run gta6fx ingest trends --from-csv geoMap.csv --game GTAV --window post  # manual import (docs/trends-manual-import.md)
 uv run pytest -m slow                     # full-size statistical simulations
 uv run gta6fx --help                      # CLI
 uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI

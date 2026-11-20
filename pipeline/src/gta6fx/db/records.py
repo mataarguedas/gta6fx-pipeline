@@ -68,6 +68,38 @@ class TrendsRecord:
 
 
 @dataclass(frozen=True, slots=True)
+class RtciMonthlyRecord:
+    """National (full-sample) Real-Time Crime Index count for one month x offense group."""
+
+    month: dt.date  # first day of the month
+    offense_group: str
+    count: float
+    fetched_at: dt.datetime
+    n_agencies: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class FbiAnnualRecord:
+    """FBI CDE annual count for one agency (ORI) x year x offense group."""
+
+    ori: str
+    year: int
+    offense_group: str
+    count: int
+    fetched_at: dt.datetime
+    city_slug: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class StateRecord:
+    abbr: str
+    fips: str
+    name: str
+    population: int | None = None
+    population_year: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class RunRecord:
     run_id: str
     started_at: dt.datetime

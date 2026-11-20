@@ -176,6 +176,10 @@ class CityConfig(_Strict):
     offense_field: str | None = None
     id_field: str | None = None
     history_start: dt.date | None = None
+    #: FBI agency ORI of the city's police department (FBI CDE sanity checks)
+    ori: str | None = Field(default=None, pattern=r"^[A-Z]{2}[A-Z0-9]{7}$")
+    #: Census GEOID: 7-digit place (state+place) or 5-digit county (PEP population)
+    census_geoid: str | None = Field(default=None, pattern=r"^(\d{5}|\d{7})$")
     offense_map: tuple[OffenseRule, ...] = ()
     archives: tuple[ArchiveDataset, ...] = ()
     notes: str | None = None
@@ -202,6 +206,8 @@ class CityConfig(_Strict):
             raise ValueError(f"{self.slug}: verified city is missing {missing}")
         if not self.offense_map:
             raise ValueError(f"{self.slug}: verified city needs an offense_map")
+        if self.census_geoid is not None and self.census_geoid[:2] != self.fips:
+            raise ValueError(f"{self.slug}: census_geoid must start with the state fips")
         assert self.dataset_ref is not None
         try:
             check_dataset_ref(self.adapter, self.dataset_ref)

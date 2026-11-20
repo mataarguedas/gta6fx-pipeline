@@ -61,6 +61,9 @@ PROTOCOLS = {
     "results": protocols.ResultsRepo,
     "ai_summaries": protocols.AiSummaryRepo,
     "ai_usage": protocols.AiUsageRepo,
+    "rtci": protocols.RtciRepo,
+    "fbi": protocols.FbiRepo,
+    "states": protocols.StatesRepo,
 }
 
 
@@ -381,3 +384,70 @@ def test_month_bounds_december_rollover() -> None:
     start, end = month_bounds(dt.datetime(2026, 12, 31, 23, 0, tzinfo=UTC))
     assert start == dt.datetime(2026, 12, 1, tzinfo=UTC)
     assert end == dt.datetime(2027, 1, 1, tzinfo=UTC)
+
+
+# --------------------------------------------------------------------------------------
+# national sources (Prompt 7)
+# --------------------------------------------------------------------------------------
+
+
+def test_rtci_upsert_series_latest(repos: Repositories) -> None:
+    from gta6fx.db.records import RtciMonthlyRecord
+
+    assert repos.rtci.latest_month() is None
+    assert repos.rtci.last_fetched() is None
+    rows = [RtciMonthlyRecord(D(2026, m, 1), "robbery", 100.0 + m, T0, 588) for m in (9, 7, 8)]
+    assert repos.rtci.upsert(rows) == 3
+    assert repos.rtci.upsert([]) == 0
+    got = repos.rtci.series("robbery", D(2026, 8, 1), D(2026, 9, 1))
+    assert [(r.month, r.count) for r in got] == [(D(2026, 8, 1), 108.0), (D(2026, 9, 1), 109.0)]
+    assert got[0].n_agencies == 588
+    later = T0 + dt.timedelta(days=30)
+    repos.rtci.upsert([RtciMonthlyRecord(D(2026, 9, 1), "robbery", 110.0, later, None)])
+    assert repos.rtci.series("robbery", D(2026, 9, 1), D(2026, 9, 1))[0].count == 110.0
+    assert repos.rtci.latest_month() == D(2026, 9, 1)
+    assert repos.rtci.last_fetched() == later
+    assert repos.rtci.series("homicide", D(2026, 1, 1), D(2026, 12, 1)) == []
+
+
+def test_fbi_upsert_list_and_city_link(repos: Repositories) -> None:
+    from gta6fx.db.records import FbiAnnualRecord
+
+    seed_cities(repos, "chicago")
+    rows = [
+        FbiAnnualRecord("ILCPD0000", 2024, "robbery", 7000, T0, "chicago"),
+        FbiAnnualRecord("ILCPD0000", 2023, "robbery", 8000, T0, "chicago"),
+        FbiAnnualRecord("XX0000000", 2024, "robbery", 5, T0, None),
+    ]
+    assert repos.fbi.upsert(rows) == 3
+    assert [(r.year, r.count) for r in repos.fbi.list(city_slug="chicago")] == [
+        (2023, 8000),
+        (2024, 7000),
+    ]
+    assert [r.ori for r in repos.fbi.list()] == ["ILCPD0000", "ILCPD0000", "XX0000000"]
+    repos.fbi.upsert([FbiAnnualRecord("ILCPD0000", 2024, "robbery", 7100, T0, "chicago")])
+    assert repos.fbi.list(city_slug="chicago")[1].count == 7100
+    with pytest.raises(RepoError):
+        repos.fbi.upsert([FbiAnnualRecord("ILCPD0000", 2024, "robbery", 1, T0, "nowhere")])
+    with pytest.raises(RepoError):
+        repos.fbi.upsert([FbiAnnualRecord("ILCPD0000", 2024, "robbery", -1, T0, "chicago")])
+
+
+def test_states_upsert_get_list(repos: Repositories) -> None:
+    from gta6fx.db.records import StateRecord
+
+    assert repos.states.list() == []
+    repos.states.upsert(
+        [
+            StateRecord("IL", "17", "Illinois", 12_719_141, 2025),
+            StateRecord("DC", "11", "District of Columbia", 693_645, 2025),
+        ]
+    )
+    assert [s.abbr for s in repos.states.list()] == ["DC", "IL"]
+    repos.states.upsert([StateRecord("IL", "17", "Illinois", 12_800_000, 2026)])
+    il = repos.states.get("IL")
+    assert il is not None
+    assert (il.population, il.population_year) == (12_800_000, 2026)
+    assert repos.states.get("ZZ") is None
+    with pytest.raises(RepoError):
+        repos.states.upsert([StateRecord("XX", "17", "Duplicate", None, None)])

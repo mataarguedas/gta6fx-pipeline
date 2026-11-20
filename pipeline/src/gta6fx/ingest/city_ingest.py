@@ -132,8 +132,9 @@ def plan_window(
     return anchor.replace(day=1), end
 
 
-def _ensure_city_row(repo: CitiesRepo, city: CityConfig) -> None:
-    """daily_counts references cities: create the row, or mark an existing one included."""
+def ensure_city_row(repo: CitiesRepo, city: CityConfig, *, included: bool = True) -> None:
+    """Tables reference cities: create the row if missing. ``included=True`` also marks an
+    existing row included; ``included=False`` never changes an existing row."""
     existing = repo.get(city.slug)
     if existing is None:
         repo.upsert(
@@ -148,11 +149,11 @@ def _ensure_city_row(repo: CitiesRepo, city: CityConfig) -> None:
                     adapter=city.adapter,
                     dataset_ref=city.dataset_ref,
                     history_start=city.history_start,
-                    included=True,
+                    included=included,
                 )
             ]
         )
-    elif not existing.included:
+    elif included and not existing.included:
         repo.upsert([replace(existing, included=True)])
 
 
@@ -194,7 +195,7 @@ def ingest_city(
     result.last_occurrence = latest
 
     # Phase 2: aggregate from the archive and upsert. Nothing incident-level is stored.
-    _ensure_city_row(cities_repo, city)
+    ensure_city_row(cities_repo, city)
     mapper = OffenseMapper(city.offense_map)
     unmapped_values: dict[str, int] = {}
     if latest is not None:
@@ -275,7 +276,7 @@ def _record_freshness(
         prev = freshness_repo.latest(FRESHNESS_SOURCE, city.slug)
         res.last_occurrence = prev.last_occurrence_date if prev else None
         try:
-            _ensure_city_row(cities_repo, city)  # source_freshness references cities too
+            ensure_city_row(cities_repo, city)  # source_freshness references cities too
         except Exception as exc:  # pragma: no cover - storage down: nothing more to do
             res.error = f"{res.error}; {_error_text(exc)}"[:_MAX_ERROR_CHARS]
             return
