@@ -1,0 +1,24 @@
+# Local development services. Production compose lives in docker-compose.prod.yml (Prompt 20).
+name: gta6fx
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gta6fx
+      POSTGRES_PASSWORD: gta6fx # local dev only, never used in production
+      POSTGRES_DB: gta6fx
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gta6fx -d gta6fx"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:

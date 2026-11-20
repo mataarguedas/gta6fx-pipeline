@@ -1,0 +1,59 @@
+[project]
+name = "gta6fx-workspace"
+version = "0.1.0"
+description = "GTA 6 Effect Tracker: uv workspace root"
+requires-python = ">=3.12,<3.13"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["contracts", "pipeline"]
+
+[tool.uv.sources]
+gta6fx-contracts = { workspace = true }
+gta6fx = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "gta6fx",
+  "gta6fx-contracts",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "respx>=0.21",
+  "hypothesis>=6.120",
+]
+
+# ---------- ruff ----------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["apps", "node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PT"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gta6fx", "gta6fx_contracts"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------- mypy ----------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+packages = ["gta6fx", "gta6fx_contracts"]
+mypy_path = ["pipeline/src", "contracts"]
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["contracts/tests", "pipeline/tests"]
+addopts = "-ra --strict-markers --import-mode=importlib -m 'not integration and not slow'"
+markers = [
+  "integration: needs local Postgres (docker compose up db)",
+  "slow: long-running statistical simulations",
+]

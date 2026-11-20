@@ -1,0 +1,140 @@
+# CLAUDE.md — GTA 6 Effect Tracker
+
+You are working on a portfolio web app that estimates **whether reported US crime changed after the GTA 6 launch (2026-11-19)**. It uses causal-inference models against a counterfactual. Read `PRD.md` for the full spec and `DESIGN.md` for every UI decision. This file holds the rules you must follow on every task.
+
+## 1. Non-negotiables
+
+1. **Neutral framing.** The app measures change in either direction. Never write code, copy, tests, fixtures, or prompts that assume crime increased. Banned in UI copy and summaries: "caused", "causes", "proves", "because of GTA", "GTA 6 is making". Use "estimated change", "associated with", "no detectable change".
+2. **Every estimate ships with its interval, verdict, and data-through date.** No bare point estimates anywhere: API, UI, or summaries.
+3. **OpenAI only, batch only.** AI summaries use the OpenAI API (`OPENAI_API_KEY`, `OPENAI_MODEL`) inside the nightly pipeline. Never call any LLM from `apps/web`, and never call one per visitor. Do not add the Anthropic SDK to the product.
+4. **Budget ≤ $5/month.** Don't add paid services, extra VPSs, managed databases, or Vercel features beyond Hobby. If a task seems to need one, stop and say so.
+5. **Tests in every change.** No PR or prompt step is done without new or updated tests that pass. Unit tests never touch the network.
+6. **The web app reads only published JSON.** `apps/web` never talks to Postgres or the pipeline directly.
+7. **No IP misuse.** No Rockstar/Take-Two/GTA logos, cover art, fonts, or screenshots. No Apple logos or marks. Font is **Inter**, not SF Pro. Footer keeps the non-affiliation disclaimer.
+8. **Privacy.** Only aggregated counts leave the VPS. Never publish incident rows, addresses, or coordinates of incidents.
+9. **Secrets.** Never commit `.env*` files (only `.env.example`). Never print secrets in logs or test output.
+
+## 2. Repository map
+
+```
+.
+├── PRD.md  CLAUDE.md  PROMPTS.md  DESIGN.md
+├── contracts/                 # pydantic models = source of truth for published JSON
+│   ├── gta6fx_contracts/      # python package (imported by pipeline)
+│   ├── schema/                # generated JSON Schema (committed)
+│   └── fixtures/              # canonical bundles: pre_launch, collecting, estimating, gtav
+├── pipeline/
+│   ├── src/gta6fx/
+│   │   ├── cli.py             # `gta6fx` Typer CLI
+│   │   ├── config/            # settings (pydantic-settings), cities.yaml, offenses.yaml, holidays
+│   │   ├── db/                # SQLAlchemy models, repositories, Alembic migrations
+│   │   ├── ingest/            # adapters: socrata, arcgis, ckan, carto; rtci; fbi; census; trends
+│   │   ├── transform/         # aggregation, calendar features, granularity chooser
+│   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
+│   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
+│   │   ├── publish/           # bundle builder, atomic publish, revalidate webhook
+│   │   └── orchestrate.py     # nightly run graph
+│   └── tests/                 # unit/, integration/, fixtures/ (recorded HTTP), synthetic/
+├── apps/web/                  # Next.js App Router + TS + Tailwind v4
+│   ├── app/                   # routes: /, /city/[slug], /gta-v, /methodology, /about, /api/revalidate
+│   ├── components/            # design-system/ (tokens-based primitives), charts/, map/, sections/
+│   ├── lib/                   # data loading, generated types + zod, formatting, copy guardrails
+│   └── tests/                 # vitest unit/component, playwright e2e
+├── infra/                     # docker-compose.yml, Caddyfile, systemd/, scripts/
+└── .github/workflows/         # ci.yml, deploy-pipeline.yml
+```
+
+## 3. Commands
+
+```bash
+# Python (from repo root; uv workspace)
+uv sync                                   # install
+uv run ruff check . && uv run ruff format --check .
+uv run mypy pipeline/src contracts
+uv run pytest -q                          # all python tests (no network; skips integration + slow)
+uv run pytest -m integration              # needs local Postgres (docker compose up db)
+uv run pytest -m slow                     # full-size statistical simulations
+uv run gta6fx --help                      # CLI
+uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI
+uv run gta6fx contracts export            # regenerate JSON Schema + TS/Zod types
+
+# Web
+pnpm -C apps/web install
+pnpm -C apps/web lint && pnpm -C apps/web typecheck
+pnpm -C apps/web test                     # vitest
+pnpm -C apps/web test:e2e                 # playwright (fixture data)
+DATA_SOURCE=fixture FIXTURE_STATE=estimating pnpm -C apps/web dev
+
+# Local infra
+docker compose -f infra/docker-compose.yml up -d db
+```
+
+If a command in this list doesn't exist yet, create it as part of the task that needs it, and update this section.
+
+## 4. Conventions
+
+### Python
+- Python 3.12, `uv` workspace, `ruff` (lint + format, line length 100), `mypy --strict` on `pipeline/src` and `contracts`.
+- Pydantic v2 for all config and I/O shapes. `pydantic-settings` for env.
+- `httpx` for HTTP with a shared client factory (timeouts, retries with exponential backoff + jitter on 429/5xx, `User-Agent: gta6-effect-tracker (+<repo url>)`, ≤ 2 concurrent requests per host).
+- Storage behind repository interfaces (`DailyCountsRepo`, `ResultsRepo`, …) so DuckDB/R2 can replace Postgres later (PRD §10 fallback).
+- Models are pure functions: `fit(series, features, config) -> ModelResult`. No DB or HTTP inside `models/`.
+- Determinism: every stochastic step takes a `seed` from config.
+- Dates: always `datetime.date` for daily series, in the city's local date of **occurrence**. UTC timestamps for run metadata.
+- Logging: `structlog` JSON. Never log secrets or raw incident rows.
+
+### TypeScript / Web
+- Next.js App Router, React Server Components by default. Client components only for interactivity (map tooltips, sorting, toggles).
+- Tailwind v4 `@theme` built from DESIGN.md tokens. **No raw hex values in components.** Use tokens only.
+- Charts: visx. Map: d3-geo `geoAlbersUsa` + `us-atlas` states TopoJSON rendered as SVG.
+- Types and Zod schemas are **generated** from `contracts/schema`. Never hand-edit `lib/generated/*`.
+- Number formatting lives in `lib/format.ts` (signed percent with a true minus sign "−", 1 decimal, intervals "−3.8% to +1.5%").
+- All user-facing strings that describe results go through `lib/copy.ts`, which enforces the banned-terms list.
+
+### Design (summary; DESIGN.md wins on conflict)
+- Surfaces: Obsidian `#000` hero/stage → Graphite nav → Carbon `#1d1d1f` panels → White comparison cards (rare).
+- Text: Porcelain `#f5f5f7` headlines on dark, Ash `#86868b` support copy. Never default to pure white for headlines.
+- Radii: 28px cards/media/tiles, 20px local nav, pills 9999px/170px, inputs 980px. **No shadows** except 1px keylines.
+- Apple Blue `#0071e3` filled pills only for primary CTAs. Electric Link `#2997ff` for links on dark.
+- Data colors: decrease = Electric Link `#2997ff`, no change = Ash `#86868b`, increase = Optical Yellow `#ffd500`. Launch marker = Optical Yellow 1px. Exposure choropleth = Steel → Porcelain ramp. Never rely on color alone.
+- Copper New `#b64400` only for small "Updated"/"New" text labels.
+- Hero order on `/`: **US map → headline number → panels.**
+
+## 5. Testing rules
+
+- Every prompt step adds or updates tests. A step is not done until `uv run pytest -q` and `pnpm -C apps/web test` are green and lint/type-check pass.
+- **No network in unit tests.** Use recorded fixtures (`respx` for httpx; JSON/CSV files in `pipeline/tests/fixtures/`). Integration tests may use the local Docker Postgres only and are marked `@pytest.mark.integration`.
+- **Statistical models are tested on synthetic data** (`pipeline/tests/synthetic/generators.py`) with known injected effects, covering coverage (true effect inside the 95% interval), power, and false-positive rate under the null. Use fixed seeds and keep runtime < 60s per model test file (use small `n_sims` with tolerances, plus a `@pytest.mark.slow` full version).
+- Contract tests: the pipeline-generated bundle validates against JSON Schema, and the web Zod schema parses every fixture in `contracts/fixtures/`. CI fails if generated schema/types are out of sync (`gta6fx contracts export --check`).
+- Copy tests: the banned-terms checker runs over `apps/web` source strings, templates, and fixture summaries.
+- Web: vitest + Testing Library for components (render each app state: pre_launch, collecting, estimating). Playwright e2e on fixture data: home renders map → headline → panels in that order, city page navigation, keyboard focus on map dots, no console errors.
+- Accessibility: `@axe-core/playwright` on `/`, `/city/[slug]`, `/methodology`. Zero serious/critical violations.
+
+## 6. Definition of done (per task)
+- [ ] Behavior matches the PRD section referenced by the task
+- [ ] Tests added/updated and green; lint + type-check green
+- [ ] No new paid dependency/service; no secrets committed
+- [ ] Copy guardrails respected; intervals shown wherever estimates appear
+- [ ] CLAUDE.md commands/repo map updated if you added commands or top-level folders
+- [ ] Short summary of what changed and anything deferred
+
+## 7. Environment variables
+
+| Var | Where | Purpose |
+|-----|-------|---------|
+| `DATABASE_URL` | pipeline | Postgres DSN |
+| `SOCRATA_APP_TOKEN` | pipeline | Higher Socrata rate limits |
+| `FBI_API_KEY` | pipeline | api.data.gov key for FBI CDE |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | pipeline | Summaries (batch only) |
+| `OPENAI_MONTHLY_BUDGET_USD` | pipeline | Hard cap, default `0.50` |
+| `PUBLISH_DIR` | pipeline | e.g. `/srv/publish/v1` (served by Caddy) |
+| `REVALIDATE_URL`, `REVALIDATE_SECRET` | pipeline + web | On-demand ISR |
+| `DATA_BASE_URL` | web | e.g. `https://data.<domain>/v1/latest` |
+| `DATA_SOURCE` (`remote`\|`fixture`), `FIXTURE_STATE` | web | Local dev / tests / previews |
+| `HEALTHCHECK_URL` | pipeline (optional) | Run-completion ping |
+
+## 8. Working style
+- Read the relevant PRD section before coding. If PRD and code disagree, follow the PRD and flag the conflict. If PRD is silent, choose the simplest option and note it in your summary.
+- Prefer small, composable modules over frameworks. Don't add dependencies without a reason stated in the summary.
+- When verifying external sources (city datasets, RTCI download URL, Trends access, OpenAI model names), check live once, record findings in config/fixtures, and keep tests offline.
+- Commit messages: Conventional Commits (`feat(pipeline): …`, `test(web): …`).
