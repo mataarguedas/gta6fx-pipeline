@@ -80,3 +80,12 @@ def test_db_help_lists_commands() -> None:
     assert result.exit_code == 0
     for cmd in ("upgrade", "downgrade", "current"):
         assert cmd in result.output
+
+
+def test_raw_dir_default_and_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pathlib import Path
+
+    monkeypatch.setenv("RAW_DIR", "")
+    assert Settings().raw_dir == Path("raw")
+    monkeypatch.setenv("RAW_DIR", "/srv/raw")
+    assert Settings().raw_dir == Path("/srv/raw")

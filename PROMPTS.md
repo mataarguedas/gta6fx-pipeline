@@ -121,7 +121,7 @@ Done when: cities.verified.yaml exists with ≥ 15 included cities (or the repor
 
 ---
 
-## Prompt 6 — Aggregation, late-data re-pulls, raw Parquet archive
+## Prompt 6 — Aggregation, late-data re-pulls, raw Parquet archive — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4 and PRD.md §4.4, §9 (Reliability, Privacy).

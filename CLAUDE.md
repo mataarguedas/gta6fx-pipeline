@@ -31,7 +31,7 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   │   ├── config/            # settings, cities.yaml (+ generated cities.verified.yaml), offenses.yaml, registry.py
 │   │   ├── cities_verify.py   # PRD §4.3 inclusion rules, verified file + report
 │   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
-│   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py; rtci; fbi; census; trends
+│   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py, archive.py (raw Parquet), city_ingest.py; rtci; fbi; census; trends
 │   │   ├── transform/         # mapping.py (offense map), aggregation, calendar features, granularity chooser
 │   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
 │   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
@@ -62,6 +62,8 @@ uv run gta6fx db current                  # show current vs head revision
 uv run gta6fx db downgrade -1             # revert one migration
 uv run gta6fx cities verify               # LIVE: apply PRD §4.3 rules; writes cities.verified.yaml + docs/city-verification.md
 uv run gta6fx cities verify --city denver # LIVE: check one city, print only
+uv run gta6fx ingest cities              # LIVE: incremental pull (last date - 60d re-pull) -> raw Parquet + daily_counts
+uv run gta6fx ingest cities --city chicago --backfill   # LIVE: full history (2011 if GTA V eligible), resumable
 uv run pytest -m slow                     # full-size statistical simulations
 uv run gta6fx --help                      # CLI
 uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI
@@ -140,6 +142,7 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | pipeline | Summaries (batch only) |
 | `OPENAI_MONTHLY_BUDGET_USD` | pipeline | Hard cap, default `0.50` |
 | `PUBLISH_DIR` | pipeline | e.g. `/srv/publish/v1` (served by Caddy) |
+| `RAW_DIR` | pipeline | Raw Parquet archive root, e.g. `/srv/raw` (default `./raw`, gitignored) |
 | `REVALIDATE_URL`, `REVALIDATE_SECRET` | pipeline + web | On-demand ISR |
 | `DATA_BASE_URL` | web | e.g. `https://data.<domain>/v1/latest` |
 | `DATA_SOURCE` (`remote`\|`fixture`), `FIXTURE_STATE` | web | Local dev / tests / previews |

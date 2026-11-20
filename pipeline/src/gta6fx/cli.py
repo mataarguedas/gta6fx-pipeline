@@ -173,6 +173,102 @@ def db_current(database_url: DatabaseUrlOption = None) -> None:
     typer.echo(f"current: {current or 'base'}  head: {head}  ({state})")
 
 
+ingest_app = typer.Typer(help="Data ingestion.", no_args_is_help=True)
+app.add_typer(ingest_app, name="ingest")
+
+
+@ingest_app.command("cities")
+def ingest_cities_cmd(
+    city: Annotated[
+        list[str] | None, typer.Option("--city", help="Only ingest these slugs (repeatable).")
+    ] = None,
+    since: Annotated[
+        str | None,
+        typer.Option("--since", help="Start date YYYY-MM-DD (rounded down to a month start)."),
+    ] = None,
+    backfill: Annotated[
+        bool,
+        typer.Option(
+            "--backfill",
+            help="Pull full history (2011-01-01 for GTA V-eligible cities); resumable.",
+        ),
+    ] = False,
+    today: Annotated[
+        str | None, typer.Option("--today", help="Treat this date as today (default: UTC today).")
+    ] = None,
+    raw_dir: Annotated[
+        Path | None, typer.Option("--raw-dir", help="Raw Parquet archive root (default RAW_DIR).")
+    ] = None,
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """Pull incidents (LIVE), archive raw Parquet, and upsert daily counts (PRD §4.4)."""
+    import datetime as dt
+
+    from gta6fx.config.registry import default_cities, default_offenses
+    from gta6fx.config.settings import Settings
+    from gta6fx.db.postgres import make_engine, postgres_repos
+    from gta6fx.ingest.adapters import AdapterRegistry
+    from gta6fx.ingest.archive import RawArchive
+    from gta6fx.ingest.city_ingest import (
+        CityIngestResult,
+        IngestOptions,
+        included_cities,
+        ingest_cities,
+        load_packaged_verified,
+    )
+    from gta6fx.ingest.http import make_http_client
+
+    settings = Settings()
+    try:
+        targets = included_cities(default_cities(), load_packaged_verified(), city)
+    except KeyError as exc:
+        typer.echo(f"error: {exc.args[0]}", err=True)
+        raise typer.Exit(2) from exc
+    opts = IngestOptions(
+        today=dt.date.fromisoformat(today) if today else dt.datetime.now(dt.UTC).date(),
+        mode="backfill" if backfill else "incremental",
+        since=dt.date.fromisoformat(since) if since else None,
+    )
+    token = settings.socrata_app_token.get_secret_value() if settings.socrata_app_token else None
+
+    def show(r: CityIngestResult) -> None:
+        if not r.ok:
+            typer.echo(f"FAILED  {r.slug:22} {r.error}")
+            return
+        typer.echo(
+            f"{r.status:7} {r.slug:22} {r.start}..{r.end} months={r.months_fetched}"
+            f"+{r.months_skipped} skipped rows={r.rows} unmapped={r.unmapped} "
+            f"dupes={r.duplicates} latest={r.last_occurrence}"
+        )
+
+    try:
+        engine = make_engine(_db_url(database_url))
+        repos = postgres_repos(engine)
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    try:
+        with make_http_client(settings.repo_url) as http:
+            registry = AdapterRegistry(http, socrata_app_token=token)
+            summary = ingest_cities(
+                targets,
+                adapter_for=lambda c: registry.for_kind(c.adapter),
+                archive=RawArchive(raw_dir or settings.raw_dir),
+                cities_repo=repos.cities,
+                counts_repo=repos.daily_counts,
+                freshness_repo=repos.freshness,
+                offenses=default_offenses(),
+                opts=opts,
+                on_result=show,
+            )
+    finally:
+        engine.dispose()
+    n_fail = len(summary.failed)
+    typer.echo(f"\n{len(summary.results) - n_fail} ok, {n_fail} failed.")
+    if summary.exit_code:
+        typer.echo("error: more than 30% of cities failed", err=True)
+    raise typer.Exit(summary.exit_code)
+
+
 def _version_callback(value: bool) -> None:
     if value:
         typer.echo(f"gta6fx {__version__}")

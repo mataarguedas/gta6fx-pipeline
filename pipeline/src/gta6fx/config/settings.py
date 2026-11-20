@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     openai_model: str | None = None
     openai_monthly_budget_usd: float = Field(default=0.50, ge=0)
     publish_dir: Path | None = None
+    raw_dir: Path = Path("raw")  # raw Parquet archive, e.g. /srv/raw on the VPS (PRD §4.4)
     revalidate_url: str | None = None
     revalidate_secret: SecretStr | None = None
     healthcheck_url: str | None = None
@@ -54,6 +55,11 @@ class Settings(BaseSettings):
     def _empty_is_none(cls, value: object) -> object:
         # .env.example ships every key with an empty value.
         return None if value == "" else value
+
+    @field_validator("raw_dir", mode="before")
+    @classmethod
+    def _default_raw_dir(cls, value: object) -> object:
+        return Path("raw") if value in ("", None) else value
 
     @field_validator("repo_url", mode="before")
     @classmethod
