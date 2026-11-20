@@ -33,12 +33,12 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   │   ├── sources.py         # data-source attribution registry (bundle.sources)
 │   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
 │   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py, archive.py (raw Parquet), city_ingest.py; rtci.py, fbi.py, census.py, national.py, trends.py
-│   │   ├── transform/         # mapping.py (offense map), aggregation, sanity.py (FBI check), calendar features, granularity chooser
+│   │   ├── transform/         # mapping.py (offense map), aggregation, sanity.py (FBI check), calendar.py (features, pre/post split, app status), granularity.py
 │   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
 │   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
 │   │   ├── publish/           # bundle builder, atomic publish, revalidate webhook
 │   │   └── orchestrate.py     # nightly run graph
-│   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/
+│   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/generators.py (seeded NB counts with known effects)
 ├── apps/web/                  # Next.js App Router + TS + Tailwind v4
 │   ├── app/                   # routes: /, /city/[slug], /gta-v, /methodology, /about, /api/revalidate
 │   ├── components/            # design-system/ (tokens-based primitives), charts/, map/, sections/

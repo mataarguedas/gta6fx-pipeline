@@ -182,7 +182,7 @@ Done when: trends for GTA V (2013) are stored from a real fetch or a CSV import,
 
 ---
 
-## Prompt 9 — Calendar features and granularity chooser
+## Prompt 9 — Calendar features and granularity chooser — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4 and PRD.md §3, §5.1, §4.2 (granularity rule).
@@ -205,7 +205,7 @@ Done when: all calendar/granularity tests are green.
 
 ---
 
-## Prompt 10 — Model B: interrupted time series (negative binomial)
+## Prompt 10 — Model B: interrupted time series (negative binomial) — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4–§5 and PRD.md §5.3, §5.1.
