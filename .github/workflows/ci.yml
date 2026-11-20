@@ -43,6 +43,42 @@ jobs:
       - name: Pytest
         run: uv run pytest -q
 
+  contracts:
+    name: Contracts in sync (schema, TS, Zod)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync workspace
+        run: uv sync --locked
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        run: pnpm -C apps/web install --frozen-lockfile
+
+      - name: Check generated contract files
+        run: uv run gta6fx contracts export --check
+
   web:
     name: Web (lint, types, vitest, playwright)
     runs-on: ubuntu-latest

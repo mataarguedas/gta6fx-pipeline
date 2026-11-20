@@ -24,6 +24,8 @@ dev = [
   "pytest-cov>=6.0",
   "respx>=0.21",
   "hypothesis>=6.120",
+  "jsonschema>=4.23",
+  "types-jsonschema>=4.23",
 ]
 
 # ---------- ruff ----------
@@ -48,10 +50,17 @@ strict = true
 warn_unreachable = true
 packages = ["gta6fx", "gta6fx_contracts"]
 mypy_path = ["pipeline/src", "contracts"]
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
 
 # ---------- pytest ----------
 [tool.pytest.ini_options]
 testpaths = ["contracts/tests", "pipeline/tests"]
+pythonpath = ["contracts/tests"]
 addopts = "-ra --strict-markers --import-mode=importlib -m 'not integration and not slow'"
 markers = [
   "integration: needs local Postgres (docker compose up db)",

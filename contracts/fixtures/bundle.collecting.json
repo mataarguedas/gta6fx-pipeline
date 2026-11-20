@@ -1,0 +1,541 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "2026-12-06T09:00:00Z-c0113c",
+  "generated_at": "2026-12-06T09:00:00Z",
+  "game": "GTA6",
+  "launch_date": "2026-11-19",
+  "status": "collecting",
+  "days_post_launch": 11,
+  "min_days_required": 28,
+  "data_through": "2026-11-29",
+  "headline": null,
+  "status_summary": {
+    "text": "Collecting post-launch data: 11 of 28 complete days so far. Estimates appear after 28 complete days. Data through Nov 29, 2026.",
+    "source": "template"
+  },
+  "exposure": [
+    {
+      "state": "AL",
+      "fips": "01",
+      "interest_post": 96,
+      "interest_pre": 77,
+      "z": 1.48
+    },
+    {
+      "state": "AK",
+      "fips": "02",
+      "interest_post": 75,
+      "interest_pre": 66,
+      "z": 0.2
+    },
+    {
+      "state": "AZ",
+      "fips": "04",
+      "interest_post": 58,
+      "interest_pre": 48,
+      "z": -0.83
+    },
+    {
+      "state": "AR",
+      "fips": "05",
+      "interest_post": 48,
+      "interest_pre": 38,
+      "z": -1.44
+    },
+    {
+      "state": "CA",
+      "fips": "06",
+      "interest_post": 54,
+      "interest_pre": 42,
+      "z": -1.07
+    },
+    {
+      "state": "CO",
+      "fips": "08",
+      "interest_post": 87,
+      "interest_pre": 62,
+      "z": 0.93
+    },
+    {
+      "state": "CT",
+      "fips": "09",
+      "interest_post": 95,
+      "interest_pre": 90,
+      "z": 1.42
+    },
+    {
+      "state": "DE",
+      "fips": "10",
+      "interest_post": 48,
+      "interest_pre": 44,
+      "z": -1.44
+    },
+    {
+      "state": "DC",
+      "fips": "11",
+      "interest_post": 75,
+      "interest_pre": 57,
+      "z": 0.2
+    },
+    {
+      "state": "FL",
+      "fips": "12",
+      "interest_post": 95,
+      "interest_pre": 65,
+      "z": 1.42
+    },
+    {
+      "state": "GA",
+      "fips": "13",
+      "interest_post": 61,
+      "interest_pre": 49,
+      "z": -0.65
+    },
+    {
+      "state": "HI",
+      "fips": "15",
+      "interest_post": 66,
+      "interest_pre": 60,
+      "z": -0.34
+    },
+    {
+      "state": "ID",
+      "fips": "16",
+      "interest_post": 59,
+      "interest_pre": 51,
+      "z": -0.77
+    },
+    {
+      "state": "IL",
+      "fips": "17",
+      "interest_post": 72,
+      "interest_pre": 53,
+      "z": 0.02
+    },
+    {
+      "state": "IN",
+      "fips": "18",
+      "interest_post": 84,
+      "interest_pre": 77,
+      "z": 0.75
+    },
+    {
+      "state": "IA",
+      "fips": "19",
+      "interest_post": 82,
+      "interest_pre": 71,
+      "z": 0.63
+    },
+    {
+      "state": "KS",
+      "fips": "20",
+      "interest_post": 80,
+      "interest_pre": 64,
+      "z": 0.51
+    },
+    {
+      "state": "KY",
+      "fips": "21",
+      "interest_post": 62,
+      "interest_pre": 44,
+      "z": -0.59
+    },
+    {
+      "state": "LA",
+      "fips": "22",
+      "interest_post": 39,
+      "interest_pre": 26,
+      "z": -1.99
+    },
+    {
+      "state": "ME",
+      "fips": "23",
+      "interest_post": 73,
+      "interest_pre": 49,
+      "z": 0.08
+    },
+    {
+      "state": "MD",
+      "fips": "24",
+      "interest_post": 60,
+      "interest_pre": 42,
+      "z": -0.71
+    },
+    {
+      "state": "MA",
+      "fips": "25",
+      "interest_post": 65,
+      "interest_pre": 53,
+      "z": -0.4
+    },
+    {
+      "state": "MI",
+      "fips": "26",
+      "interest_post": 60,
+      "interest_pre": 57,
+      "z": -0.71
+    },
+    {
+      "state": "MN",
+      "fips": "27",
+      "interest_post": 98,
+      "interest_pre": 87,
+      "z": 1.6
+    },
+    {
+      "state": "MS",
+      "fips": "28",
+      "interest_post": 85,
+      "interest_pre": 64,
+      "z": 0.81
+    },
+    {
+      "state": "MO",
+      "fips": "29",
+      "interest_post": 78,
+      "interest_pre": 68,
+      "z": 0.39
+    },
+    {
+      "state": "MT",
+      "fips": "30",
+      "interest_post": 94,
+      "interest_pre": 89,
+      "z": 1.36
+    },
+    {
+      "state": "NE",
+      "fips": "31",
+      "interest_post": 57,
+      "interest_pre": 38,
+      "z": -0.89
+    },
+    {
+      "state": "NV",
+      "fips": "32",
+      "interest_post": 66,
+      "interest_pre": 47,
+      "z": -0.34
+    },
+    {
+      "state": "NH",
+      "fips": "33",
+      "interest_post": 49,
+      "interest_pre": 37,
+      "z": -1.38
+    },
+    {
+      "state": "NJ",
+      "fips": "34",
+      "interest_post": 68,
+      "interest_pre": 45,
+      "z": -0.22
+    },
+    {
+      "state": "NM",
+      "fips": "35",
+      "interest_post": 79,
+      "interest_pre": 56,
+      "z": 0.45
+    },
+    {
+      "state": "NY",
+      "fips": "36",
+      "interest_post": 40,
+      "interest_pre": 28,
+      "z": -1.92
+    },
+    {
+      "state": "NC",
+      "fips": "37",
+      "interest_post": 47,
+      "interest_pre": 43,
+      "z": -1.5
+    },
+    {
+      "state": "ND",
+      "fips": "38",
+      "interest_post": 51,
+      "interest_pre": 45,
+      "z": -1.26
+    },
+    {
+      "state": "OH",
+      "fips": "39",
+      "interest_post": 96,
+      "interest_pre": 65,
+      "z": 1.48
+    },
+    {
+      "state": "OK",
+      "fips": "40",
+      "interest_post": 65,
+      "interest_pre": 60,
+      "z": -0.4
+    },
+    {
+      "state": "OR",
+      "fips": "41",
+      "interest_post": 92,
+      "interest_pre": 84,
+      "z": 1.24
+    },
+    {
+      "state": "PA",
+      "fips": "42",
+      "interest_post": 85,
+      "interest_pre": 65,
+      "z": 0.81
+    },
+    {
+      "state": "RI",
+      "fips": "44",
+      "interest_post": 56,
+      "interest_pre": 39,
+      "z": -0.95
+    },
+    {
+      "state": "SC",
+      "fips": "45",
+      "interest_post": 72,
+      "interest_pre": 53,
+      "z": 0.02
+    },
+    {
+      "state": "SD",
+      "fips": "46",
+      "interest_post": 69,
+      "interest_pre": 61,
+      "z": -0.16
+    },
+    {
+      "state": "TN",
+      "fips": "47",
+      "interest_post": 66,
+      "interest_pre": 59,
+      "z": -0.34
+    },
+    {
+      "state": "TX",
+      "fips": "48",
+      "interest_post": 81,
+      "interest_pre": 60,
+      "z": 0.57
+    },
+    {
+      "state": "UT",
+      "fips": "49",
+      "interest_post": 91,
+      "interest_pre": 72,
+      "z": 1.18
+    },
+    {
+      "state": "VT",
+      "fips": "50",
+      "interest_post": null,
+      "interest_pre": null,
+      "z": null
+    },
+    {
+      "state": "VA",
+      "fips": "51",
+      "interest_post": 99,
+      "interest_pre": 90,
+      "z": 1.66
+    },
+    {
+      "state": "WA",
+      "fips": "53",
+      "interest_post": 66,
+      "interest_pre": 56,
+      "z": -0.34
+    },
+    {
+      "state": "WV",
+      "fips": "54",
+      "interest_post": 82,
+      "interest_pre": 78,
+      "z": 0.63
+    },
+    {
+      "state": "WI",
+      "fips": "55",
+      "interest_post": 85,
+      "interest_pre": 58,
+      "z": 0.81
+    },
+    {
+      "state": "WY",
+      "fips": "56",
+      "interest_post": null,
+      "interest_pre": null,
+      "z": null
+    }
+  ],
+  "cities": [
+    {
+      "slug": "new-york",
+      "name": "New York City",
+      "state": "NY",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "population": 8258035,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "los-angeles",
+      "name": "Los Angeles",
+      "state": "CA",
+      "lat": 34.0522,
+      "lon": -118.2437,
+      "population": 3820914,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "chicago",
+      "name": "Chicago",
+      "state": "IL",
+      "lat": 41.8781,
+      "lon": -87.6298,
+      "population": 2664452,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "phoenix",
+      "name": "Phoenix",
+      "state": "AZ",
+      "lat": 33.4484,
+      "lon": -112.074,
+      "population": 1650070,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "philadelphia",
+      "name": "Philadelphia",
+      "state": "PA",
+      "lat": 39.9526,
+      "lon": -75.1652,
+      "population": 1550542,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "austin",
+      "name": "Austin",
+      "state": "TX",
+      "lat": 30.2672,
+      "lon": -97.7431,
+      "population": 979882,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "seattle",
+      "name": "Seattle",
+      "state": "WA",
+      "lat": 47.6062,
+      "lon": -122.3321,
+      "population": 755078,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "denver",
+      "name": "Denver",
+      "state": "CO",
+      "lat": 39.7392,
+      "lon": -104.9903,
+      "population": 716577,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "boston",
+      "name": "Boston",
+      "state": "MA",
+      "lat": 42.3601,
+      "lon": -71.0589,
+      "population": 653833,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    },
+    {
+      "slug": "baltimore",
+      "name": "Baltimore",
+      "state": "MD",
+      "lat": 39.2904,
+      "lon": -76.6122,
+      "population": 565239,
+      "data_through": "2026-11-29",
+      "stale": false,
+      "overall": null,
+      "offenses": [],
+      "summary": null
+    }
+  ],
+  "offenses": [],
+  "did": null,
+  "placebo": null,
+  "rtci": {
+    "available": false,
+    "effect": null
+  },
+  "sources": [
+    {
+      "name": "City open-data portals",
+      "url": "https://www.opendatanetwork.com/",
+      "attribution": "Incident data from each city's open-data portal; see the About page."
+    },
+    {
+      "name": "Real-Time Crime Index",
+      "url": "https://realtimecrimeindex.com/",
+      "attribution": "Real-Time Crime Index by AH Datalytics."
+    },
+    {
+      "name": "FBI Crime Data Explorer",
+      "url": "https://cde.ucr.cjis.gov/",
+      "attribution": "FBI Uniform Crime Reporting Program."
+    },
+    {
+      "name": "Google Trends",
+      "url": "https://trends.google.com/",
+      "attribution": "Search interest data from Google Trends."
+    },
+    {
+      "name": "US Census Bureau Population Estimates",
+      "url": "https://www.census.gov/programs-surveys/popest.html",
+      "attribution": "US Census Bureau, Population Estimates Program."
+    }
+  ]
+}

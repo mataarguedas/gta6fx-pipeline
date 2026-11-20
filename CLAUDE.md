@@ -22,7 +22,8 @@ You are working on a portfolio web app that estimates **whether reported US crim
 ├── contracts/                 # pydantic models = source of truth for published JSON
 │   ├── gta6fx_contracts/      # python package (imported by pipeline)
 │   ├── schema/                # generated JSON Schema (committed)
-│   └── fixtures/              # canonical bundles: pre_launch, collecting, estimating, gtav
+│   ├── scripts/               # build_fixtures.py (seeded fixture builder)
+│   └── fixtures/              # canonical bundles: pre_launch, collecting, estimating, gtav; series/; manifest
 ├── pipeline/
 │   ├── src/gta6fx/
 │   │   ├── cli.py             # `gta6fx` Typer CLI
@@ -39,6 +40,7 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   ├── app/                   # routes: /, /city/[slug], /gta-v, /methodology, /about, /api/revalidate
 │   ├── components/            # design-system/ (tokens-based primitives), charts/, map/, sections/
 │   ├── lib/                   # data loading, generated types + zod, formatting, copy guardrails
+│   ├── scripts/               # gen-contracts.mjs (JSON Schema → lib/generated/{types,zod}.ts)
 │   └── tests/                 # vitest unit/component, playwright e2e
 ├── infra/                     # docker-compose.yml, Caddyfile, systemd/, scripts/
 └── .github/workflows/         # ci.yml, deploy-pipeline.yml
@@ -56,13 +58,16 @@ uv run pytest -m integration              # needs local Postgres (docker compose
 uv run pytest -m slow                     # full-size statistical simulations
 uv run gta6fx --help                      # CLI
 uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI
-uv run gta6fx contracts export            # regenerate JSON Schema + TS/Zod types
+uv run gta6fx contracts export            # regenerate JSON Schema + TS/Zod types (needs apps/web installed)
+uv run gta6fx contracts export --check    # CI: fail if schema/TS/Zod are out of sync
+uv run python contracts/scripts/build_fixtures.py  # rebuild canonical fixtures (seeded, synthetic)
 
 # Web
 pnpm -C apps/web install
 pnpm -C apps/web lint && pnpm -C apps/web typecheck
 pnpm -C apps/web test                     # vitest
 pnpm -C apps/web test:e2e                 # playwright (fixture data)
+pnpm -C apps/web gen:contracts            # TS/Zod only, from contracts/schema (export calls this)
 DATA_SOURCE=fixture FIXTURE_STATE=estimating pnpm -C apps/web dev
 
 # Local infra

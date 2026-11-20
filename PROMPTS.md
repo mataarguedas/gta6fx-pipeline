@@ -29,7 +29,7 @@ Done when: all commands in CLAUDE.md §3 that exist so far run green locally, an
 
 ---
 
-## Prompt 2 — Data contract (pydantic → JSON Schema → TS + Zod) and fixtures
+## Prompt 2 — Data contract (pydantic → JSON Schema → TS + Zod) and fixtures — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §2, §4, §5 and PRD.md §5.6, §5.7, §8.2.

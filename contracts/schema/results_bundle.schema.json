@@ -1,0 +1,896 @@
+{
+  "$defs": {
+    "AppStatus": {
+      "enum": [
+        "pre_launch",
+        "collecting",
+        "estimating"
+      ],
+      "title": "AppStatus",
+      "type": "string"
+    },
+    "City": {
+      "additionalProperties": false,
+      "properties": {
+        "data_through": {
+          "format": "date",
+          "title": "Data Through",
+          "type": "string"
+        },
+        "lat": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lon",
+          "type": "number"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "offenses": {
+          "items": {
+            "$ref": "#/$defs/CityOffense"
+          },
+          "title": "Offenses",
+          "type": "array"
+        },
+        "overall": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Effect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "population": {
+          "exclusiveMinimum": 0,
+          "title": "Population",
+          "type": "integer"
+        },
+        "slug": {
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        },
+        "stale": {
+          "title": "Stale",
+          "type": "boolean"
+        },
+        "state": {
+          "pattern": "^[A-Z]{2}$",
+          "title": "State",
+          "type": "string"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Summary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "state",
+        "lat",
+        "lon",
+        "population",
+        "data_through",
+        "stale",
+        "overall",
+        "offenses",
+        "summary"
+      ],
+      "title": "City",
+      "type": "object"
+    },
+    "CityOffense": {
+      "additionalProperties": false,
+      "properties": {
+        "effect": {
+          "$ref": "#/$defs/Effect"
+        },
+        "offense": {
+          "$ref": "#/$defs/OffenseGroup"
+        }
+      },
+      "required": [
+        "offense",
+        "effect"
+      ],
+      "title": "CityOffense",
+      "type": "object"
+    },
+    "DidResult": {
+      "additionalProperties": false,
+      "description": "Model C: dose-response difference-in-differences (PRD §5.4).",
+      "properties": {
+        "beta_pct_per_sd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Beta Pct Per Sd"
+        },
+        "ci_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci Low"
+        },
+        "data_through": {
+          "format": "date",
+          "title": "Data Through",
+          "type": "string"
+        },
+        "event_study": {
+          "items": {
+            "$ref": "#/$defs/EventStudyPoint"
+          },
+          "title": "Event Study",
+          "type": "array"
+        },
+        "n_cities": {
+          "minimum": 0,
+          "title": "N Cities",
+          "type": "integer"
+        },
+        "n_states": {
+          "minimum": 0,
+          "title": "N States",
+          "type": "integer"
+        },
+        "pretrend_p": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pretrend P"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "required": [
+        "beta_pct_per_sd",
+        "ci_low",
+        "ci_high",
+        "pretrend_p",
+        "verdict",
+        "data_through",
+        "n_cities",
+        "n_states",
+        "event_study"
+      ],
+      "title": "DidResult",
+      "type": "object"
+    },
+    "Effect": {
+      "additionalProperties": false,
+      "description": "One estimate: point, 95% interval, verdict, and data freshness.\n\nNumeric fields are null only when ``verdict`` is ``insufficient_data``.",
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci Low"
+        },
+        "data_through": {
+          "format": "date",
+          "title": "Data Through",
+          "type": "string"
+        },
+        "effect_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effect Pct"
+        },
+        "its": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItsEffect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "methods_agree": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Methods Agree"
+        },
+        "placebo_p": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Placebo P"
+        },
+        "q_value": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q Value"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "window_days": {
+          "minimum": 0,
+          "title": "Window Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "effect_pct",
+        "ci_low",
+        "ci_high",
+        "verdict",
+        "placebo_p",
+        "q_value",
+        "methods_agree",
+        "window_days",
+        "data_through",
+        "its"
+      ],
+      "title": "Effect",
+      "type": "object"
+    },
+    "EventStudyPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "coef": {
+          "title": "Coef",
+          "type": "number"
+        },
+        "high": {
+          "title": "High",
+          "type": "number"
+        },
+        "low": {
+          "title": "Low",
+          "type": "number"
+        },
+        "week": {
+          "title": "Week",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "week",
+        "coef",
+        "low",
+        "high"
+      ],
+      "title": "EventStudyPoint",
+      "type": "object"
+    },
+    "ExposureState": {
+      "additionalProperties": false,
+      "description": "Google Trends interest for one state (0-100) and its z-score (PRD §4.5).",
+      "properties": {
+        "fips": {
+          "pattern": "^[0-9]{2}$",
+          "title": "Fips",
+          "type": "string"
+        },
+        "interest_post": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Interest Post"
+        },
+        "interest_pre": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Interest Pre"
+        },
+        "state": {
+          "pattern": "^[A-Z]{2}$",
+          "title": "State",
+          "type": "string"
+        },
+        "z": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Z"
+        }
+      },
+      "required": [
+        "state",
+        "fips",
+        "interest_post",
+        "interest_pre",
+        "z"
+      ],
+      "title": "ExposureState",
+      "type": "object"
+    },
+    "Game": {
+      "enum": [
+        "GTA6",
+        "GTAV"
+      ],
+      "title": "Game",
+      "type": "string"
+    },
+    "Headline": {
+      "additionalProperties": false,
+      "description": "National headline estimate (PRD §7.2 item 4).",
+      "properties": {
+        "ci_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci High"
+        },
+        "ci_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ci Low"
+        },
+        "data_through": {
+          "format": "date",
+          "title": "Data Through",
+          "type": "string"
+        },
+        "effect_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Effect Pct"
+        },
+        "its": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItsEffect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "methods_agree": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Methods Agree"
+        },
+        "offense": {
+          "$ref": "#/$defs/OffenseGroup"
+        },
+        "placebo_p": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Placebo P"
+        },
+        "q_value": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Q Value"
+        },
+        "scope": {
+          "const": "national_pooled",
+          "title": "Scope",
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/Summary"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "window_days": {
+          "minimum": 0,
+          "title": "Window Days",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "effect_pct",
+        "ci_low",
+        "ci_high",
+        "verdict",
+        "placebo_p",
+        "q_value",
+        "methods_agree",
+        "window_days",
+        "data_through",
+        "its",
+        "scope",
+        "offense",
+        "summary"
+      ],
+      "title": "Headline",
+      "type": "object"
+    },
+    "ItsEffect": {
+      "additionalProperties": false,
+      "description": "Model B (interrupted time series) level change, shown as a cross-check.",
+      "properties": {
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "level_pct": {
+          "title": "Level Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "level_pct",
+        "ci_low",
+        "ci_high"
+      ],
+      "title": "ItsEffect",
+      "type": "object"
+    },
+    "OffenseEffect": {
+      "additionalProperties": false,
+      "description": "National pooled effect for one offense group.",
+      "properties": {
+        "effect": {
+          "$ref": "#/$defs/Effect"
+        },
+        "offense": {
+          "$ref": "#/$defs/OffenseGroup"
+        }
+      },
+      "required": [
+        "offense",
+        "effect"
+      ],
+      "title": "OffenseEffect",
+      "type": "object"
+    },
+    "OffenseGroup": {
+      "enum": [
+        "homicide",
+        "aggravated_assault",
+        "robbery",
+        "burglary",
+        "larceny_theft",
+        "motor_vehicle_theft",
+        "violent_total",
+        "property_total",
+        "all_total"
+      ],
+      "title": "OffenseGroup",
+      "type": "string"
+    },
+    "PlaceboBin": {
+      "additionalProperties": false,
+      "properties": {
+        "bin_high": {
+          "title": "Bin High",
+          "type": "number"
+        },
+        "bin_low": {
+          "title": "Bin Low",
+          "type": "number"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bin_low",
+        "bin_high",
+        "n"
+      ],
+      "title": "PlaceboBin",
+      "type": "object"
+    },
+    "PlaceboSummary": {
+      "additionalProperties": false,
+      "description": "Placebo-date backtest (PRD §5.5).",
+      "properties": {
+        "fpr_model_a": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Fpr Model A",
+          "type": "number"
+        },
+        "histogram": {
+          "items": {
+            "$ref": "#/$defs/PlaceboBin"
+          },
+          "title": "Histogram",
+          "type": "array"
+        },
+        "n_placebos": {
+          "minimum": 0,
+          "title": "N Placebos",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fpr_model_a",
+        "n_placebos",
+        "histogram"
+      ],
+      "title": "PlaceboSummary",
+      "type": "object"
+    },
+    "RtciBlock": {
+      "additionalProperties": false,
+      "description": "Monthly national cross-check from the Real-Time Crime Index (PRD §5.6).",
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Effect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "available",
+        "effect"
+      ],
+      "title": "RtciBlock",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "attribution": {
+          "minLength": 1,
+          "title": "Attribution",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "maxLength": 2048,
+          "pattern": "^https?://\\S+$",
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "url",
+        "attribution"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "description": "Plain-English summary text (AI-generated in the batch, or deterministic template).",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/SummarySource"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "source"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "SummarySource": {
+      "enum": [
+        "ai",
+        "template"
+      ],
+      "title": "SummarySource",
+      "type": "string"
+    },
+    "Verdict": {
+      "enum": [
+        "increase",
+        "decrease",
+        "no_detectable_change",
+        "insufficient_data"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "``/v1/latest/bundle.json`` and ``/v1/latest/gtav/bundle.json``.",
+  "properties": {
+    "cities": {
+      "items": {
+        "$ref": "#/$defs/City"
+      },
+      "title": "Cities",
+      "type": "array"
+    },
+    "data_through": {
+      "format": "date",
+      "title": "Data Through",
+      "type": "string"
+    },
+    "days_post_launch": {
+      "minimum": 0,
+      "title": "Days Post Launch",
+      "type": "integer"
+    },
+    "did": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DidResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "exposure": {
+      "items": {
+        "$ref": "#/$defs/ExposureState"
+      },
+      "title": "Exposure",
+      "type": "array"
+    },
+    "game": {
+      "$ref": "#/$defs/Game"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "headline": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Headline"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "launch_date": {
+      "format": "date",
+      "title": "Launch Date",
+      "type": "string"
+    },
+    "min_days_required": {
+      "exclusiveMinimum": 0,
+      "title": "Min Days Required",
+      "type": "integer"
+    },
+    "offenses": {
+      "items": {
+        "$ref": "#/$defs/OffenseEffect"
+      },
+      "title": "Offenses",
+      "type": "array"
+    },
+    "placebo": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PlaceboSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rtci": {
+      "$ref": "#/$defs/RtciBlock"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/AppStatus"
+    },
+    "status_summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Summary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "generated_at",
+    "game",
+    "launch_date",
+    "status",
+    "days_post_launch",
+    "min_days_required",
+    "data_through",
+    "headline",
+    "status_summary",
+    "exposure",
+    "cities",
+    "offenses",
+    "did",
+    "placebo",
+    "rtci",
+    "sources"
+  ],
+  "title": "ResultsBundle",
+  "type": "object"
+}

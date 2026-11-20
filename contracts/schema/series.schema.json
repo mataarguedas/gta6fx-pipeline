@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "SeriesPoint": {
+      "additionalProperties": false,
+      "description": "One day (or week) of observed vs counterfactual counts.",
+      "properties": {
+        "cf_high": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cf High"
+        },
+        "cf_low": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cf Low"
+        },
+        "cf_mean": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cf Mean"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "is_lag_buffer": {
+          "title": "Is Lag Buffer",
+          "type": "boolean"
+        },
+        "is_post": {
+          "title": "Is Post",
+          "type": "boolean"
+        },
+        "observed": {
+          "minimum": 0.0,
+          "title": "Observed",
+          "type": "number"
+        }
+      },
+      "required": [
+        "date",
+        "observed",
+        "cf_mean",
+        "cf_low",
+        "cf_high",
+        "is_post",
+        "is_lag_buffer"
+      ],
+      "title": "SeriesPoint",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "``/v1/latest/series/{scope}/{offense}.json``: a date-ordered array.",
+  "items": {
+    "$ref": "#/$defs/SeriesPoint"
+  },
+  "title": "SeriesFile",
+  "type": "array"
+}

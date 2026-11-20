@@ -1,0 +1,1387 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "2027-01-20T09:00:00Z-f1x7e5",
+  "generated_at": "2027-01-20T09:00:00Z",
+  "game": "GTA6",
+  "launch_date": "2026-11-19",
+  "status": "estimating",
+  "days_post_launch": 56,
+  "min_days_required": 28,
+  "data_through": "2027-01-13",
+  "headline": {
+    "effect_pct": -1.2,
+    "ci_low": -3.8,
+    "ci_high": 1.5,
+    "verdict": "no_detectable_change",
+    "placebo_p": 0.41,
+    "q_value": 0.62,
+    "methods_agree": true,
+    "window_days": 56,
+    "data_through": "2027-01-13",
+    "its": {
+      "level_pct": -1.0,
+      "ci_low": -3.5,
+      "ci_high": 1.6
+    },
+    "scope": "national_pooled",
+    "offense": "all_total",
+    "summary": {
+      "text": "Reported crime across 8 US cities changed by an estimated −1.2% compared with the modeled counterfactual (95% interval −3.8% to +1.5%): no detectable change. Data through Jan 13, 2027.",
+      "source": "template"
+    }
+  },
+  "status_summary": null,
+  "exposure": [
+    {
+      "state": "AL",
+      "fips": "01",
+      "interest_post": 87,
+      "interest_pre": 75,
+      "z": 0.88
+    },
+    {
+      "state": "AK",
+      "fips": "02",
+      "interest_post": 82,
+      "interest_pre": 68,
+      "z": 0.57
+    },
+    {
+      "state": "AZ",
+      "fips": "04",
+      "interest_post": 99,
+      "interest_pre": 89,
+      "z": 1.6
+    },
+    {
+      "state": "AR",
+      "fips": "05",
+      "interest_post": 54,
+      "interest_pre": 51,
+      "z": -1.12
+    },
+    {
+      "state": "CA",
+      "fips": "06",
+      "interest_post": 66,
+      "interest_pre": 60,
+      "z": -0.4
+    },
+    {
+      "state": "CO",
+      "fips": "08",
+      "interest_post": 55,
+      "interest_pre": 37,
+      "z": -1.06
+    },
+    {
+      "state": "CT",
+      "fips": "09",
+      "interest_post": 79,
+      "interest_pre": 69,
+      "z": 0.39
+    },
+    {
+      "state": "DE",
+      "fips": "10",
+      "interest_post": 40,
+      "interest_pre": 32,
+      "z": -1.97
+    },
+    {
+      "state": "DC",
+      "fips": "11",
+      "interest_post": 58,
+      "interest_pre": 52,
+      "z": -0.88
+    },
+    {
+      "state": "FL",
+      "fips": "12",
+      "interest_post": 72,
+      "interest_pre": 48,
+      "z": -0.03
+    },
+    {
+      "state": "GA",
+      "fips": "13",
+      "interest_post": 52,
+      "interest_pre": 41,
+      "z": -1.24
+    },
+    {
+      "state": "HI",
+      "fips": "15",
+      "interest_post": 96,
+      "interest_pre": 67,
+      "z": 1.42
+    },
+    {
+      "state": "ID",
+      "fips": "16",
+      "interest_post": 62,
+      "interest_pre": 53,
+      "z": -0.64
+    },
+    {
+      "state": "IL",
+      "fips": "17",
+      "interest_post": 88,
+      "interest_pre": 61,
+      "z": 0.94
+    },
+    {
+      "state": "IN",
+      "fips": "18",
+      "interest_post": 71,
+      "interest_pre": 51,
+      "z": -0.09
+    },
+    {
+      "state": "IA",
+      "fips": "19",
+      "interest_post": 74,
+      "interest_pre": 54,
+      "z": 0.09
+    },
+    {
+      "state": "KS",
+      "fips": "20",
+      "interest_post": 65,
+      "interest_pre": 59,
+      "z": -0.46
+    },
+    {
+      "state": "KY",
+      "fips": "21",
+      "interest_post": 91,
+      "interest_pre": 65,
+      "z": 1.12
+    },
+    {
+      "state": "LA",
+      "fips": "22",
+      "interest_post": 57,
+      "interest_pre": 49,
+      "z": -0.94
+    },
+    {
+      "state": "ME",
+      "fips": "23",
+      "interest_post": 76,
+      "interest_pre": 69,
+      "z": 0.21
+    },
+    {
+      "state": "MD",
+      "fips": "24",
+      "interest_post": 60,
+      "interest_pre": 39,
+      "z": -0.76
+    },
+    {
+      "state": "MA",
+      "fips": "25",
+      "interest_post": 95,
+      "interest_pre": 75,
+      "z": 1.36
+    },
+    {
+      "state": "MI",
+      "fips": "26",
+      "interest_post": 64,
+      "interest_pre": 49,
+      "z": -0.52
+    },
+    {
+      "state": "MN",
+      "fips": "27",
+      "interest_post": 68,
+      "interest_pre": 63,
+      "z": -0.28
+    },
+    {
+      "state": "MS",
+      "fips": "28",
+      "interest_post": 74,
+      "interest_pre": 64,
+      "z": 0.09
+    },
+    {
+      "state": "MO",
+      "fips": "29",
+      "interest_post": 55,
+      "interest_pre": 45,
+      "z": -1.06
+    },
+    {
+      "state": "MT",
+      "fips": "30",
+      "interest_post": 75,
+      "interest_pre": 53,
+      "z": 0.15
+    },
+    {
+      "state": "NE",
+      "fips": "31",
+      "interest_post": 97,
+      "interest_pre": 77,
+      "z": 1.48
+    },
+    {
+      "state": "NV",
+      "fips": "32",
+      "interest_post": 99,
+      "interest_pre": 71,
+      "z": 1.6
+    },
+    {
+      "state": "NH",
+      "fips": "33",
+      "interest_post": 69,
+      "interest_pre": 61,
+      "z": -0.22
+    },
+    {
+      "state": "NJ",
+      "fips": "34",
+      "interest_post": 39,
+      "interest_pre": 26,
+      "z": -2.03
+    },
+    {
+      "state": "NM",
+      "fips": "35",
+      "interest_post": 68,
+      "interest_pre": 58,
+      "z": -0.28
+    },
+    {
+      "state": "NY",
+      "fips": "36",
+      "interest_post": 91,
+      "interest_pre": 63,
+      "z": 1.12
+    },
+    {
+      "state": "NC",
+      "fips": "37",
+      "interest_post": 76,
+      "interest_pre": 61,
+      "z": 0.21
+    },
+    {
+      "state": "ND",
+      "fips": "38",
+      "interest_post": 64,
+      "interest_pre": 54,
+      "z": -0.52
+    },
+    {
+      "state": "OH",
+      "fips": "39",
+      "interest_post": 92,
+      "interest_pre": 71,
+      "z": 1.18
+    },
+    {
+      "state": "OK",
+      "fips": "40",
+      "interest_post": 66,
+      "interest_pre": 58,
+      "z": -0.4
+    },
+    {
+      "state": "OR",
+      "fips": "41",
+      "interest_post": 100,
+      "interest_pre": 91,
+      "z": 1.66
+    },
+    {
+      "state": "PA",
+      "fips": "42",
+      "interest_post": 89,
+      "interest_pre": 77,
+      "z": 1.0
+    },
+    {
+      "state": "RI",
+      "fips": "44",
+      "interest_post": 57,
+      "interest_pre": 47,
+      "z": -0.94
+    },
+    {
+      "state": "SC",
+      "fips": "45",
+      "interest_post": 58,
+      "interest_pre": 49,
+      "z": -0.88
+    },
+    {
+      "state": "SD",
+      "fips": "46",
+      "interest_post": 70,
+      "interest_pre": 61,
+      "z": -0.15
+    },
+    {
+      "state": "TN",
+      "fips": "47",
+      "interest_post": 92,
+      "interest_pre": 69,
+      "z": 1.18
+    },
+    {
+      "state": "TX",
+      "fips": "48",
+      "interest_post": 97,
+      "interest_pre": 90,
+      "z": 1.48
+    },
+    {
+      "state": "UT",
+      "fips": "49",
+      "interest_post": 57,
+      "interest_pre": 38,
+      "z": -0.94
+    },
+    {
+      "state": "VT",
+      "fips": "50",
+      "interest_post": null,
+      "interest_pre": null,
+      "z": null
+    },
+    {
+      "state": "VA",
+      "fips": "51",
+      "interest_post": 69,
+      "interest_pre": 51,
+      "z": -0.22
+    },
+    {
+      "state": "WA",
+      "fips": "53",
+      "interest_post": 77,
+      "interest_pre": 64,
+      "z": 0.27
+    },
+    {
+      "state": "WV",
+      "fips": "54",
+      "interest_post": 41,
+      "interest_pre": 27,
+      "z": -1.91
+    },
+    {
+      "state": "WI",
+      "fips": "55",
+      "interest_post": 72,
+      "interest_pre": 66,
+      "z": -0.03
+    },
+    {
+      "state": "WY",
+      "fips": "56",
+      "interest_post": null,
+      "interest_pre": null,
+      "z": null
+    }
+  ],
+  "cities": [
+    {
+      "slug": "new-york",
+      "name": "New York City",
+      "state": "NY",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "population": 8258035,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": 1.9,
+        "ci_low": -0.6,
+        "ci_high": 4.5,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.18,
+        "q_value": 0.44,
+        "methods_agree": false,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": -1.4,
+          "ci_low": -2.7,
+          "ci_high": -0.1
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": 1.2,
+            "ci_low": -2.9,
+            "ci_high": 5.3,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.49,
+            "q_value": 0.72,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": 2.3,
+            "ci_low": -0.7,
+            "ci_high": 5.3,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.21,
+            "q_value": 0.47,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "homicide",
+          "effect": {
+            "effect_pct": -4.0,
+            "ci_low": -28.5,
+            "ci_high": 20.5,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.77,
+            "q_value": 0.86,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in New York City changed by an estimated +1.9% compared with the modeled counterfactual (95% interval −0.6% to +4.5%): no detectable change. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "los-angeles",
+      "name": "Los Angeles",
+      "state": "CA",
+      "lat": 34.0522,
+      "lon": -118.2437,
+      "population": 3820914,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": -6.3,
+        "ci_low": -9.8,
+        "ci_high": -2.7,
+        "verdict": "decrease",
+        "placebo_p": 0.02,
+        "q_value": 0.03,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": -5.1,
+          "ci_low": -8.6,
+          "ci_high": -1.5
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": -2.0,
+            "ci_low": -7.6,
+            "ci_high": 3.6,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.51,
+            "q_value": 0.72,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": -7.9,
+            "ci_low": -11.6,
+            "ci_high": -4.1,
+            "verdict": "decrease",
+            "placebo_p": 0.01,
+            "q_value": 0.02,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "motor_vehicle_theft",
+          "effect": {
+            "effect_pct": -9.4,
+            "ci_low": -14.8,
+            "ci_high": -3.6,
+            "verdict": "decrease",
+            "placebo_p": 0.02,
+            "q_value": 0.04,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Los Angeles changed by an estimated −6.3% compared with the modeled counterfactual (95% interval −9.8% to −2.7%): an estimated decrease. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "chicago",
+      "name": "Chicago",
+      "state": "IL",
+      "lat": 41.8781,
+      "lon": -87.6298,
+      "population": 2664452,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": -0.8,
+        "ci_low": -4.1,
+        "ci_high": 2.6,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.52,
+        "q_value": 0.71,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": -0.5,
+          "ci_low": -3.9,
+          "ci_high": 3.0
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": -1.5,
+            "ci_low": -6.5,
+            "ci_high": 3.5,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.58,
+            "q_value": 0.74,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": -0.4,
+            "ci_low": -4.0,
+            "ci_high": 3.2,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.83,
+            "q_value": 0.88,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "robbery",
+          "effect": {
+            "effect_pct": -3.2,
+            "ci_low": -11.3,
+            "ci_high": 4.9,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.44,
+            "q_value": 0.68,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Chicago changed by an estimated −0.8% compared with the modeled counterfactual (95% interval −4.1% to +2.6%): no detectable change. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "phoenix",
+      "name": "Phoenix",
+      "state": "AZ",
+      "lat": 33.4484,
+      "lon": -112.074,
+      "population": 1650070,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": 0.6,
+        "ci_low": -3.5,
+        "ci_high": 4.9,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.69,
+        "q_value": 0.82,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": 0.9,
+          "ci_low": -3.0,
+          "ci_high": 5.0
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": 0.2,
+            "ci_low": -6.1,
+            "ci_high": 6.5,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.94,
+            "q_value": 0.95,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": 0.8,
+            "ci_low": -3.6,
+            "ci_high": 5.2,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.72,
+            "q_value": 0.84,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Phoenix changed by an estimated +0.6% compared with the modeled counterfactual (95% interval −3.5% to +4.9%): no detectable change. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "philadelphia",
+      "name": "Philadelphia",
+      "state": "PA",
+      "lat": 39.9526,
+      "lon": -75.1652,
+      "population": 1550542,
+      "data_through": "2026-12-20",
+      "stale": true,
+      "overall": {
+        "effect_pct": -0.4,
+        "ci_low": -4.7,
+        "ci_high": 4.1,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.83,
+        "q_value": 0.88,
+        "methods_agree": true,
+        "window_days": 32,
+        "data_through": "2026-12-20",
+        "its": {
+          "level_pct": -0.2,
+          "ci_low": -4.4,
+          "ci_high": 4.2
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": -0.9,
+            "ci_low": -7.7,
+            "ci_high": 5.9,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.81,
+            "q_value": 0.88,
+            "methods_agree": true,
+            "window_days": 32,
+            "data_through": "2026-12-20",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": -0.1,
+            "ci_low": -5.1,
+            "ci_high": 4.9,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.97,
+            "q_value": 0.97,
+            "methods_agree": true,
+            "window_days": 32,
+            "data_through": "2026-12-20",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Philadelphia changed by an estimated −0.4% compared with the modeled counterfactual (95% interval −4.7% to +4.1%): no detectable change. Data through Dec 20, 2026.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "austin",
+      "name": "Austin",
+      "state": "TX",
+      "lat": 30.2672,
+      "lon": -97.7431,
+      "population": 979882,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": 5.4,
+        "ci_low": 2.1,
+        "ci_high": 8.8,
+        "verdict": "increase",
+        "placebo_p": 0.03,
+        "q_value": 0.04,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": 4.6,
+          "ci_low": 1.2,
+          "ci_high": 8.1
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": 2.1,
+            "ci_low": -3.5,
+            "ci_high": 7.7,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.47,
+            "q_value": 0.71,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": 6.8,
+            "ci_low": 2.9,
+            "ci_high": 10.9,
+            "verdict": "increase",
+            "placebo_p": 0.02,
+            "q_value": 0.03,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Austin changed by an estimated +5.4% compared with the modeled counterfactual (95% interval +2.1% to +8.8%): an estimated increase. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "seattle",
+      "name": "Seattle",
+      "state": "WA",
+      "lat": 47.6062,
+      "lon": -122.3321,
+      "population": 755078,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": -2.2,
+        "ci_low": -6.9,
+        "ci_high": 2.8,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.38,
+        "q_value": 0.61,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": -1.8,
+          "ci_low": -6.0,
+          "ci_high": 2.6
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": -1.0,
+            "ci_low": -8.4,
+            "ci_high": 6.4,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.79,
+            "q_value": 0.87,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": -2.6,
+            "ci_low": -7.7,
+            "ci_high": 2.5,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.33,
+            "q_value": 0.58,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "burglary",
+          "effect": {
+            "effect_pct": -4.4,
+            "ci_low": -13.7,
+            "ci_high": 4.9,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.36,
+            "q_value": 0.6,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Seattle changed by an estimated −2.2% compared with the modeled counterfactual (95% interval −6.9% to +2.8%): no detectable change. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "denver",
+      "name": "Denver",
+      "state": "CO",
+      "lat": 39.7392,
+      "lon": -104.9903,
+      "population": 716577,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": null,
+        "ci_low": null,
+        "ci_high": null,
+        "verdict": "insufficient_data",
+        "placebo_p": null,
+        "q_value": null,
+        "methods_agree": null,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      },
+      "offenses": [],
+      "summary": {
+        "text": "There is not enough complete data for in Denver to produce an estimate yet. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "boston",
+      "name": "Boston",
+      "state": "MA",
+      "lat": 42.3601,
+      "lon": -71.0589,
+      "population": 653833,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": -1.6,
+        "ci_low": -6.4,
+        "ci_high": 3.4,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.55,
+        "q_value": 0.73,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": -1.1,
+          "ci_low": -5.8,
+          "ci_high": 3.8
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": -2.4,
+            "ci_low": -10.3,
+            "ci_high": 5.5,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.57,
+            "q_value": 0.74,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": -1.3,
+            "ci_low": -6.5,
+            "ci_high": 3.9,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.62,
+            "q_value": 0.78,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Boston changed by an estimated −1.6% compared with the modeled counterfactual (95% interval −6.4% to +3.4%): no detectable change. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    },
+    {
+      "slug": "baltimore",
+      "name": "Baltimore",
+      "state": "MD",
+      "lat": 39.2904,
+      "lon": -76.6122,
+      "population": 565239,
+      "data_through": "2027-01-13",
+      "stale": false,
+      "overall": {
+        "effect_pct": -3.1,
+        "ci_low": -8.0,
+        "ci_high": 2.1,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.27,
+        "q_value": 0.58,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": {
+          "level_pct": -2.5,
+          "ci_low": -7.6,
+          "ci_high": 2.9
+        }
+      },
+      "offenses": [
+        {
+          "offense": "violent_total",
+          "effect": {
+            "effect_pct": -3.8,
+            "ci_low": -12.4,
+            "ci_high": 4.8,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.39,
+            "q_value": 0.62,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "property_total",
+          "effect": {
+            "effect_pct": -2.7,
+            "ci_low": -8.7,
+            "ci_high": 3.3,
+            "verdict": "no_detectable_change",
+            "placebo_p": 0.41,
+            "q_value": 0.66,
+            "methods_agree": true,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        },
+        {
+          "offense": "aggravated_assault",
+          "effect": {
+            "effect_pct": null,
+            "ci_low": null,
+            "ci_high": null,
+            "verdict": "insufficient_data",
+            "placebo_p": null,
+            "q_value": null,
+            "methods_agree": null,
+            "window_days": 56,
+            "data_through": "2027-01-13",
+            "its": null
+          }
+        }
+      ],
+      "summary": {
+        "text": "Reported crime in Baltimore changed by an estimated −3.1% compared with the modeled counterfactual (95% interval −8.0% to +2.1%): no detectable change. Data through Jan 13, 2027.",
+        "source": "template"
+      }
+    }
+  ],
+  "offenses": [
+    {
+      "offense": "homicide",
+      "effect": {
+        "effect_pct": 3.5,
+        "ci_low": -13.5,
+        "ci_high": 20.5,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.64,
+        "q_value": 0.81,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    },
+    {
+      "offense": "aggravated_assault",
+      "effect": {
+        "effect_pct": -0.9,
+        "ci_low": -4.7,
+        "ci_high": 2.9,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.62,
+        "q_value": 0.78,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    },
+    {
+      "offense": "robbery",
+      "effect": {
+        "effect_pct": -2.4,
+        "ci_low": -7.2,
+        "ci_high": 2.4,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.33,
+        "q_value": 0.61,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    },
+    {
+      "offense": "burglary",
+      "effect": {
+        "effect_pct": -1.7,
+        "ci_low": -6.0,
+        "ci_high": 2.6,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.45,
+        "q_value": 0.7,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    },
+    {
+      "offense": "larceny_theft",
+      "effect": {
+        "effect_pct": -0.6,
+        "ci_low": -3.4,
+        "ci_high": 2.2,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.71,
+        "q_value": 0.83,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    },
+    {
+      "offense": "motor_vehicle_theft",
+      "effect": {
+        "effect_pct": -4.8,
+        "ci_low": -8.9,
+        "ci_high": -0.5,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.04,
+        "q_value": 0.09,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    },
+    {
+      "offense": "violent_total",
+      "effect": {
+        "effect_pct": -1.1,
+        "ci_low": -4.5,
+        "ci_high": 2.3,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.54,
+        "q_value": 0.73,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    },
+    {
+      "offense": "property_total",
+      "effect": {
+        "effect_pct": -1.3,
+        "ci_low": -4.1,
+        "ci_high": 1.5,
+        "verdict": "no_detectable_change",
+        "placebo_p": 0.4,
+        "q_value": 0.65,
+        "methods_agree": true,
+        "window_days": 56,
+        "data_through": "2027-01-13",
+        "its": null
+      }
+    }
+  ],
+  "did": {
+    "beta_pct_per_sd": 0.3,
+    "ci_low": -0.9,
+    "ci_high": 1.4,
+    "pretrend_p": 0.55,
+    "verdict": "no_detectable_change",
+    "data_through": "2027-01-13",
+    "n_cities": 9,
+    "n_states": 9,
+    "event_study": [
+      {
+        "week": -8,
+        "coef": 0.34,
+        "low": -1.08,
+        "high": 1.76
+      },
+      {
+        "week": -7,
+        "coef": 0.52,
+        "low": -0.86,
+        "high": 1.9
+      },
+      {
+        "week": -6,
+        "coef": -0.06,
+        "low": -1.4,
+        "high": 1.28
+      },
+      {
+        "week": -5,
+        "coef": 0.06,
+        "low": -1.24,
+        "high": 1.36
+      },
+      {
+        "week": -4,
+        "coef": 0.59,
+        "low": -0.67,
+        "high": 1.85
+      },
+      {
+        "week": -3,
+        "coef": -0.21,
+        "low": -1.43,
+        "high": 1.01
+      },
+      {
+        "week": -2,
+        "coef": -0.32,
+        "low": -1.5,
+        "high": 0.86
+      },
+      {
+        "week": 0,
+        "coef": 0.05,
+        "low": -1.05,
+        "high": 1.15
+      },
+      {
+        "week": 1,
+        "coef": 0.2,
+        "low": -0.94,
+        "high": 1.34
+      },
+      {
+        "week": 2,
+        "coef": -0.17,
+        "low": -1.35,
+        "high": 1.01
+      },
+      {
+        "week": 3,
+        "coef": 0.12,
+        "low": -1.1,
+        "high": 1.34
+      },
+      {
+        "week": 4,
+        "coef": 0.06,
+        "low": -1.2,
+        "high": 1.32
+      },
+      {
+        "week": 5,
+        "coef": -0.53,
+        "low": -1.83,
+        "high": 0.77
+      },
+      {
+        "week": 6,
+        "coef": 0.03,
+        "low": -1.31,
+        "high": 1.37
+      },
+      {
+        "week": 7,
+        "coef": -0.31,
+        "low": -1.69,
+        "high": 1.07
+      }
+    ]
+  },
+  "placebo": {
+    "fpr_model_a": 0.06,
+    "n_placebos": 24,
+    "histogram": [
+      {
+        "bin_low": -6.0,
+        "bin_high": -5.0,
+        "n": 0
+      },
+      {
+        "bin_low": -5.0,
+        "bin_high": -4.0,
+        "n": 1
+      },
+      {
+        "bin_low": -4.0,
+        "bin_high": -3.0,
+        "n": 1
+      },
+      {
+        "bin_low": -3.0,
+        "bin_high": -2.0,
+        "n": 2
+      },
+      {
+        "bin_low": -2.0,
+        "bin_high": -1.0,
+        "n": 3
+      },
+      {
+        "bin_low": -1.0,
+        "bin_high": 0.0,
+        "n": 5
+      },
+      {
+        "bin_low": 0.0,
+        "bin_high": 1.0,
+        "n": 4
+      },
+      {
+        "bin_low": 1.0,
+        "bin_high": 2.0,
+        "n": 3
+      },
+      {
+        "bin_low": 2.0,
+        "bin_high": 3.0,
+        "n": 2
+      },
+      {
+        "bin_low": 3.0,
+        "bin_high": 4.0,
+        "n": 1
+      },
+      {
+        "bin_low": 4.0,
+        "bin_high": 5.0,
+        "n": 1
+      },
+      {
+        "bin_low": 5.0,
+        "bin_high": 6.0,
+        "n": 1
+      }
+    ]
+  },
+  "rtci": {
+    "available": true,
+    "effect": {
+      "effect_pct": -0.9,
+      "ci_low": -4.2,
+      "ci_high": 2.5,
+      "verdict": "no_detectable_change",
+      "placebo_p": 0.58,
+      "q_value": 0.58,
+      "methods_agree": null,
+      "window_days": 31,
+      "data_through": "2026-12-31",
+      "its": null
+    }
+  },
+  "sources": [
+    {
+      "name": "City open-data portals",
+      "url": "https://www.opendatanetwork.com/",
+      "attribution": "Incident data from each city's open-data portal; see the About page."
+    },
+    {
+      "name": "Real-Time Crime Index",
+      "url": "https://realtimecrimeindex.com/",
+      "attribution": "Real-Time Crime Index by AH Datalytics."
+    },
+    {
+      "name": "FBI Crime Data Explorer",
+      "url": "https://cde.ucr.cjis.gov/",
+      "attribution": "FBI Uniform Crime Reporting Program."
+    },
+    {
+      "name": "Google Trends",
+      "url": "https://trends.google.com/",
+      "attribution": "Search interest data from Google Trends."
+    },
+    {
+      "name": "US Census Bureau Population Estimates",
+      "url": "https://www.census.gov/programs-surveys/popest.html",
+      "attribution": "US Census Bureau, Population Estimates Program."
+    }
+  ]
+}

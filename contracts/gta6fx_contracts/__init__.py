@@ -1,9 +1,65 @@
 """Published data contract for GTA 6 Effect Tracker.
 
 The pydantic models in this package are the single source of truth for the
-published JSON bundle (PRD §8.2). Models are added in Prompt 2.
+published JSON bundle (PRD §8.2).
 """
 
-SCHEMA_VERSION = "1.0.0"
+from gta6fx_contracts.models import (
+    ALPHA,
+    SCHEMA_VERSION,
+    AppStatus,
+    City,
+    CityOffense,
+    DidResult,
+    Effect,
+    EventStudyPoint,
+    ExposureState,
+    FreshnessStatus,
+    Game,
+    Headline,
+    ItsEffect,
+    Manifest,
+    OffenseEffect,
+    OffenseGroup,
+    PlaceboBin,
+    PlaceboSummary,
+    ResultsBundle,
+    RtciBlock,
+    SeriesFile,
+    SeriesPoint,
+    Source,
+    SourceFreshness,
+    Summary,
+    SummarySource,
+    Verdict,
+)
 
-__all__ = ["SCHEMA_VERSION"]
+__all__ = [
+    "ALPHA",
+    "SCHEMA_VERSION",
+    "AppStatus",
+    "City",
+    "CityOffense",
+    "DidResult",
+    "Effect",
+    "EventStudyPoint",
+    "ExposureState",
+    "FreshnessStatus",
+    "Game",
+    "Headline",
+    "ItsEffect",
+    "Manifest",
+    "OffenseEffect",
+    "OffenseGroup",
+    "PlaceboBin",
+    "PlaceboSummary",
+    "ResultsBundle",
+    "RtciBlock",
+    "SeriesFile",
+    "SeriesPoint",
+    "Source",
+    "SourceFreshness",
+    "Summary",
+    "SummarySource",
+    "Verdict",
+]

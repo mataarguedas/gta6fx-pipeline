@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "2027-01-20T09:00:00Z-f1x7e5",
+  "generated_at": "2027-01-20T09:00:00Z",
+  "git_sha": "0000000000000000000000000000000000000000",
+  "config_hash": "sha256:fixture",
+  "status": "estimating",
+  "data_through": "2027-01-13",
+  "files": [
+    "bundle.json",
+    "gtav/bundle.json",
+    "manifest.json",
+    "series/national/all_total.json",
+    "series/chicago/all_total.json",
+    "series/los-angeles/all_total.json",
+    "series/austin/all_total.json"
+  ],
+  "freshness": [
+    {
+      "source": "city_portal",
+      "city_slug": "new-york",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 206450,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "los-angeles",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 95522,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "chicago",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 66611,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "phoenix",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 41251,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "philadelphia",
+      "last_occurrence_date": "2026-12-20",
+      "rows": 38763,
+      "status": "stale",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "austin",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 24497,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "seattle",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 18876,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "denver",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 17914,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "boston",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 16345,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "city_portal",
+      "city_slug": "baltimore",
+      "last_occurrence_date": "2027-01-13",
+      "rows": 14130,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "rtci",
+      "city_slug": null,
+      "last_occurrence_date": "2026-12-31",
+      "rows": 12,
+      "status": "ok",
+      "error": null,
+      "checked_at": "2027-01-20T09:00:00Z"
+    },
+    {
+      "source": "google_trends",
+      "city_slug": null,
+      "last_occurrence_date": null,
+      "rows": 0,
+      "status": "error",
+      "error": "HTTP 429 rate limited; using cached values from the previous week",
+      "checked_at": "2027-01-20T09:00:00Z"
+    }
+  ]
+}
