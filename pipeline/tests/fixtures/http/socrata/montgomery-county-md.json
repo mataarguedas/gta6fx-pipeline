@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.montgomerycountymd.gov/resource/icn6-v9z3.json",
+  "params": {
+    "$select": "incident_id,start_date,nibrs_code",
+    "$where": "start_date >= '2026-11-01' AND start_date < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "incident_id": "201596659",
+      "start_date": "2026-11-01T01:25:00.000",
+      "nibrs_code": "90Z"
+    },
+    {
+      "incident_id": "201596661",
+      "start_date": "2026-11-01T02:33:00.000",
+      "nibrs_code": "120"
+    },
+    {
+      "incident_id": "201596654",
+      "start_date": "2026-11-01T00:37:00.000",
+      "nibrs_code": "90Z"
+    },
+    {
+      "incident_id": "201596658",
+      "start_date": "2026-11-01T00:50:00.000",
+      "nibrs_code": "90Z"
+    },
+    {
+      "incident_id": "201596662",
+      "start_date": "2026-11-01T02:02:00.000",
+      "nibrs_code": "90I"
+    },
+    {
+      "incident_id": "201596667",
+      "start_date": "2026-11-01T04:54:00.000",
+      "nibrs_code": "120"
+    }
+  ]
+}

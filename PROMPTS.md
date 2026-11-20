@@ -75,7 +75,7 @@ Done when: `gta6fx db upgrade` works against docker compose Postgres and both un
 
 ---
 
-## Prompt 4 — Offense taxonomy, city registry, and the Socrata adapter
+## Prompt 4 — Offense taxonomy, city registry, and the Socrata adapter — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4, §5 and PRD.md §4.2, §4.3, §4.4, §9 (Politeness).

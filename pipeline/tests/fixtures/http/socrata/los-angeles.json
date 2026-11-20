@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.lacity.org/resource/k7nn-b2ep.json",
+  "params": {
+    "$select": "uniquenibrno,date_occ,nibr_code",
+    "$where": "date_occ >= '2026-10-01' AND date_occ < '2026-10-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "uniquenibrno": "26188870_240_0",
+      "date_occ": "2026-10-01T14:42:00.000",
+      "nibr_code": "240"
+    },
+    {
+      "uniquenibrno": "26192940_13B_0",
+      "date_occ": "2026-10-01T05:15:00.000",
+      "nibr_code": "13B"
+    },
+    {
+      "uniquenibrno": "26192940_90Z_1",
+      "date_occ": "2026-10-01T05:15:00.000",
+      "nibr_code": "90Z"
+    },
+    {
+      "uniquenibrno": "26192941_290_1",
+      "date_occ": "2026-10-01T00:00:00.000",
+      "nibr_code": "290"
+    },
+    {
+      "uniquenibrno": "26192941_220_0",
+      "date_occ": "2026-10-01T00:00:00.000",
+      "nibr_code": "220"
+    },
+    {
+      "uniquenibrno": "26192942_90J_0",
+      "date_occ": "2026-10-01T06:15:00.000",
+      "nibr_code": "90J"
+    }
+  ]
+}

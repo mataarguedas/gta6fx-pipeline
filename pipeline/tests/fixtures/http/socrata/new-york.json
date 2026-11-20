@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.cityofnewyork.us/resource/5uac-w243.json",
+  "params": {
+    "$select": "cmplnt_num,cmplnt_fr_dt,ky_cd",
+    "$where": "cmplnt_fr_dt >= '2026-09-01' AND cmplnt_fr_dt < '2026-09-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "cmplnt_num": "330779264",
+      "cmplnt_fr_dt": "2026-09-01T00:00:00.000",
+      "ky_cd": "578"
+    },
+    {
+      "cmplnt_num": "330702225",
+      "cmplnt_fr_dt": "2026-09-01T00:00:00.000",
+      "ky_cd": "351"
+    },
+    {
+      "cmplnt_num": "330641024",
+      "cmplnt_fr_dt": "2026-09-01T00:00:00.000",
+      "ky_cd": "126"
+    },
+    {
+      "cmplnt_num": "330710830",
+      "cmplnt_fr_dt": "2026-09-01T00:00:00.000",
+      "ky_cd": "351"
+    },
+    {
+      "cmplnt_num": "330700216",
+      "cmplnt_fr_dt": "2026-09-01T00:00:00.000",
+      "ky_cd": "351"
+    },
+    {
+      "cmplnt_num": "330634874",
+      "cmplnt_fr_dt": "2026-09-01T00:00:00.000",
+      "ky_cd": "578"
+    }
+  ]
+}

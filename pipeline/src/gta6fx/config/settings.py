@@ -6,6 +6,8 @@ from pathlib import Path
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from gta6fx.ingest.http import DEFAULT_REPO_URL
+
 #: Matches infra/docker-compose.yml. Local development only.
 LOCAL_DATABASE_URL = "postgresql+psycopg://gta6fx:gta6fx@localhost:5432/gta6fx"
 
@@ -36,6 +38,7 @@ class Settings(BaseSettings):
     revalidate_url: str | None = None
     revalidate_secret: SecretStr | None = None
     healthcheck_url: str | None = None
+    repo_url: str = DEFAULT_REPO_URL  # User-Agent contact URL (PRD §9 Politeness)
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -51,6 +54,11 @@ class Settings(BaseSettings):
     def _empty_is_none(cls, value: object) -> object:
         # .env.example ships every key with an empty value.
         return None if value == "" else value
+
+    @field_validator("repo_url", mode="before")
+    @classmethod
+    def _default_repo_url(cls, value: object) -> object:
+        return DEFAULT_REPO_URL if value in ("", None) else value
 
     @field_validator(
         "socrata_app_token", "fbi_api_key", "openai_api_key", "revalidate_secret", mode="before"

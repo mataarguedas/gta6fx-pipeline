@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://www.dallasopendata.com/resource/qv6i-rri7.json",
+  "params": {
+    "$select": "incidentnum,date1,nibrs_code",
+    "$where": "date1 >= '2026-11-01' AND date1 < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "incidentnum": "160908-2026",
+      "date1": "2026-11-01 00:00:00.0000000",
+      "nibrs_code": "999"
+    },
+    {
+      "incidentnum": "160996-2026",
+      "date1": "2026-11-01 00:00:00.0000000",
+      "nibrs_code": "999"
+    },
+    {
+      "incidentnum": "161004-2026",
+      "date1": "2026-11-01 00:00:00.0000000",
+      "nibrs_code": "90Z"
+    },
+    {
+      "incidentnum": "161006-2026",
+      "date1": "2026-11-01 00:00:00.0000000",
+      "nibrs_code": "520"
+    },
+    {
+      "incidentnum": "161265-2026",
+      "date1": "2026-11-01 00:00:00.0000000",
+      "nibrs_code": "120"
+    },
+    {
+      "incidentnum": "161265-2026",
+      "date1": "2026-11-01 00:00:00.0000000",
+      "nibrs_code": "120"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.sfgov.org/resource/wg3w-h783.json",
+  "params": {
+    "$select": "incident_id,incident_datetime,incident_subcategory",
+    "$where": "incident_datetime >= '2026-11-01' AND incident_datetime < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "incident_id": "1611977",
+      "incident_datetime": "2026-11-01T05:30:00.000",
+      "incident_subcategory": "Larceny Theft - Other"
+    },
+    {
+      "incident_id": "1612055",
+      "incident_datetime": "2026-11-01T00:00:00.000",
+      "incident_subcategory": "Recovered Vehicle"
+    },
+    {
+      "incident_id": "1611958",
+      "incident_datetime": "2026-11-01T08:19:00.000",
+      "incident_subcategory": "Non-Criminal"
+    },
+    {
+      "incident_id": "1612003",
+      "incident_datetime": "2026-11-01T07:00:00.000",
+      "incident_subcategory": "Traffic Violation Arrest"
+    },
+    {
+      "incident_id": "1612043",
+      "incident_datetime": "2026-11-01T14:15:00.000",
+      "incident_subcategory": "Burglary - Residential"
+    },
+    {
+      "incident_id": "1612028",
+      "incident_datetime": "2026-11-01T11:27:00.000",
+      "incident_subcategory": "Larceny Theft - Shoplifting"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.austintexas.gov/resource/fdj4-gpfu.json",
+  "params": {
+    "$select": "incident_report_number,occ_date,category_description",
+    "$where": "occ_date >= '2026-11-01' AND occ_date < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "incident_report_number": "20263041856",
+      "occ_date": "2026-11-01T00:00:00.000"
+    },
+    {
+      "incident_report_number": "20263041231",
+      "occ_date": "2026-11-01T00:00:00.000",
+      "category_description": "Auto Theft"
+    },
+    {
+      "incident_report_number": "20263050066",
+      "occ_date": "2026-11-01T00:00:00.000"
+    },
+    {
+      "incident_report_number": "20263050052",
+      "occ_date": "2026-11-01T00:00:00.000"
+    },
+    {
+      "incident_report_number": "20263050099",
+      "occ_date": "2026-11-01T00:00:00.000",
+      "category_description": "Theft"
+    },
+    {
+      "incident_report_number": "20263050032",
+      "occ_date": "2026-11-01T00:00:00.000"
+    }
+  ]
+}

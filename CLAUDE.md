@@ -29,13 +29,13 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   │   ├── cli.py             # `gta6fx` Typer CLI
 │   │   ├── config/            # settings (pydantic-settings), cities.yaml, offenses.yaml, holidays
 │   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
-│   │   ├── ingest/            # adapters: socrata, arcgis, ckan, carto; rtci; fbi; census; trends
-│   │   ├── transform/         # aggregation, calendar features, granularity chooser
+│   │   ├── ingest/            # http.py (shared client), base.py (CityAdapter), socrata, arcgis, ckan, carto; rtci; fbi; census; trends
+│   │   ├── transform/         # mapping.py (offense map), aggregation, calendar features, granularity chooser
 │   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
 │   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
 │   │   ├── publish/           # bundle builder, atomic publish, revalidate webhook
 │   │   └── orchestrate.py     # nightly run graph
-│   └── tests/                 # unit/, integration/, fixtures/ (recorded HTTP), synthetic/
+│   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/
 ├── apps/web/                  # Next.js App Router + TS + Tailwind v4
 │   ├── app/                   # routes: /, /city/[slug], /gta-v, /methodology, /about, /api/revalidate
 │   ├── components/            # design-system/ (tokens-based primitives), charts/, map/, sections/
@@ -140,6 +140,7 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 | `DATA_BASE_URL` | web | e.g. `https://data.<domain>/v1/latest` |
 | `DATA_SOURCE` (`remote`\|`fixture`), `FIXTURE_STATE` | web | Local dev / tests / previews |
 | `HEALTHCHECK_URL` | pipeline (optional) | Run-completion ping |
+| `REPO_URL` | pipeline | Contact URL in the HTTP `User-Agent` (placeholder `https://example.invalid/gta6-effect-tracker` until the public repo exists) |
 | `TEST_DATABASE_URL` | tests only (optional) | Postgres used by `pytest -m integration` to create throwaway DBs (falls back to `DATABASE_URL`, then the local compose DB) |
 
 ## 8. Working style

@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.cincinnati-oh.gov/resource/t9kw-3jfx.json",
+  "params": {
+    "$select": "reportnumber,eventdate,starscategory",
+    "$where": "eventdate >= '2026-11-01' AND eventdate < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "reportnumber": "2026-INC-021601",
+      "eventdate": "2026-11-01T00:00:00.000",
+      "starscategory": "Homicide"
+    },
+    {
+      "reportnumber": "2026-INC-021586",
+      "eventdate": "2026-11-01T01:25:00.000",
+      "starscategory": "Aggravated Assault"
+    },
+    {
+      "reportnumber": "2026-INC-021643",
+      "eventdate": "2026-11-01T14:45:00.000",
+      "starscategory": "Robbery"
+    },
+    {
+      "reportnumber": "2026-INC-021669",
+      "eventdate": "2026-11-01T21:20:00.000",
+      "starscategory": "Robbery"
+    },
+    {
+      "reportnumber": "2026-INC-021578",
+      "eventdate": "2026-11-01T00:24:00.000",
+      "starscategory": "Robbery"
+    },
+    {
+      "reportnumber": "2026-INC-021644",
+      "eventdate": "2026-11-01T11:00:00.000",
+      "starscategory": "Strangulation"
+    }
+  ]
+}

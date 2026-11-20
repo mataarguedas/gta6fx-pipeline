@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.oaklandca.gov/resource/ppgh-7dqv.json",
+  "params": {
+    "$select": "casenumber,datetime,crimetype",
+    "$where": "datetime >= '2026-11-01' AND datetime < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "casenumber": "26-000951",
+      "datetime": "2026-11-01T22:00:00.000",
+      "crimetype": "VANDALISM"
+    },
+    {
+      "casenumber": "26-046453",
+      "datetime": "2026-11-01T23:20:00.000",
+      "crimetype": "ROBBERY"
+    },
+    {
+      "casenumber": "26-046458",
+      "datetime": "2026-11-01T00:25:00.000",
+      "crimetype": "DOMESTIC VIOLENCE"
+    },
+    {
+      "casenumber": "26-046458",
+      "datetime": "2026-11-01T00:25:00.000",
+      "crimetype": "DOMESTIC VIOLENCE"
+    },
+    {
+      "casenumber": "26-046463",
+      "datetime": "2026-11-01T01:35:00.000",
+      "crimetype": "DOMESTIC VIOLENCE"
+    },
+    {
+      "casenumber": "26-046465",
+      "datetime": "2026-11-01T01:59:00.000",
+      "crimetype": "FELONY ASSAULT"
+    }
+  ]
+}

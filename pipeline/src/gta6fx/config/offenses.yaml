@@ -1,0 +1,35 @@
+# Offense taxonomy (PRD §4.2). Every source code maps to one of the six base
+# groups; aggregates are computed from their components and are never mapped
+# directly from source data.
+version: 1
+groups:
+  homicide:
+    category: violent
+    granularity: weekly # low counts: always modeled weekly (PRD §4.2)
+  aggravated_assault:
+    category: violent
+    granularity: daily
+  robbery:
+    category: violent
+    granularity: daily
+  burglary:
+    category: property
+    granularity: daily
+  larceny_theft:
+    category: property
+    granularity: daily
+  motor_vehicle_theft:
+    category: property
+    granularity: daily
+  violent_total:
+    category: aggregate
+    granularity: daily
+    components: [homicide, aggravated_assault, robbery]
+  property_total:
+    category: aggregate
+    granularity: daily
+    components: [burglary, larceny_theft, motor_vehicle_theft]
+  all_total:
+    category: aggregate
+    granularity: daily
+    components: [homicide, aggravated_assault, robbery, burglary, larceny_theft, motor_vehicle_theft]

@@ -1,0 +1,299 @@
+# Candidate cities (PRD §4.3). One entry per candidate.
+#
+# status:
+#   verified    - dataset checked live; fields and offense_map recorded below
+#   todo        - adapter/dataset not verified yet (filled in by Prompt 5)
+#   unsupported - publishes data in a shape v1 cannot ingest (see notes)
+# Inclusion (freshness, history, offense coverage) is decided later by
+# `gta6fx cities verify` (Prompt 5), which writes cities.verified.yaml.
+#
+# timestamp_kind:
+#   floating - value has no zone and is already the city's local time (Socrata
+#              calendar_date). Values that do carry Z/offset are converted anyway.
+#   utc      - value has no zone but is stored in UTC; converted to local time.
+#
+# offense_map rules are tried in order; first match wins. `match` is an exact,
+# case-insensitive comparison; `regex` is a case-insensitive full match.
+# Only the six base groups may be targets. Values that match no rule are
+# counted as unmapped and reported, never silently dropped.
+#
+# Live verification: 2026-11-20 (Socrata view metadata + SoQL min/max/group-by).
+
+version: 1
+
+anchors:
+  # Standard NIBRS offense codes (FBI NIBRS User Manual).
+  nibrs_codes: &nibrs_codes
+    - { match: "09A", group: homicide } # murder & nonnegligent manslaughter
+    - { match: "13A", group: aggravated_assault }
+    - { match: "120", group: robbery }
+    - { match: "220", group: burglary }
+    - { regex: "23[A-H]", group: larceny_theft }
+    - { match: "240", group: motor_vehicle_theft }
+
+cities:
+  # ------------------------------------------------------------------ Socrata
+  - slug: chicago
+    name: Chicago
+    state: IL
+    fips: "17"
+    lat: 41.8781
+    lon: -87.6298
+    timezone: America/Chicago
+    adapter: socrata
+    status: verified
+    dataset_ref: data.cityofchicago.org/ijzp-q8t2 # Crimes - 2001 to Present
+    date_field: date
+    timestamp_kind: floating
+    offense_field: fbi_code # primary_type mixes simple and aggravated assault
+    id_field: id
+    history_start: 2001-01-01
+    offense_map:
+      - { match: "01A", group: homicide }
+      - { match: "03", group: robbery }
+      - { match: "04A", group: aggravated_assault } # aggravated assault
+      - { match: "04B", group: aggravated_assault } # aggravated battery
+      - { match: "05", group: burglary }
+      - { match: "06", group: larceny_theft }
+      - { match: "07", group: motor_vehicle_theft }
+    notes: Published with a ~7-day lag (latest occurrence 2026-11-11 on 2026-11-20).
+
+  - slug: san-francisco
+    name: San Francisco
+    state: CA
+    fips: "06"
+    lat: 37.7749
+    lon: -122.4194
+    timezone: America/Los_Angeles
+    adapter: socrata
+    status: verified
+    dataset_ref: data.sfgov.org/wg3w-h783 # Police Department Incident Reports: 2018 to Present
+    date_field: incident_datetime
+    timestamp_kind: floating
+    offense_field: incident_subcategory # incident_category mixes simple/aggravated assault
+    id_field: incident_id # one row per incident code; dedup on (incident_id, group)
+    history_start: 2018-01-01
+    offense_map:
+      - { match: "Homicide", group: homicide }
+      - { match: "Aggravated Assault", group: aggravated_assault }
+      - { regex: "Robbery( - .*)?", group: robbery }
+      - { regex: "Burglary( - .*)?", group: burglary }
+      - { regex: "Larceny.*|Theft From Vehicle", group: larceny_theft }
+      - { regex: "Motor Vehicle Theft( \\(Attempted\\))?", group: motor_vehicle_theft }
+
+  - slug: seattle
+    name: Seattle
+    state: WA
+    fips: "53"
+    lat: 47.6062
+    lon: -122.3321
+    timezone: America/Los_Angeles
+    adapter: socrata
+    status: verified
+    dataset_ref: data.seattle.gov/tazs-3rd5 # SPD Crime Data: 2008-Present
+    date_field: offense_date
+    timestamp_kind: floating
+    offense_field: nibrs_offense_code
+    id_field: report_number # one row per offense; dedup on (report_number, group)
+    history_start: 2008-01-01
+    offense_map: *nibrs_codes
+    notes: Contains placeholder dates (1900-01-01); the training-window filter excludes them.
+
+  - slug: austin
+    name: Austin
+    state: TX
+    fips: "48"
+    lat: 30.2672
+    lon: -97.7431
+    timezone: America/Chicago
+    adapter: socrata
+    status: verified
+    dataset_ref: data.austintexas.gov/fdj4-gpfu # Crime Reports
+    date_field: occ_date # occ_date_time is a text column; occ_date is a calendar date
+    timestamp_kind: floating
+    offense_field: category_description # UCR Part I category; null for other offenses
+    id_field: incident_report_number
+    history_start: 2003-01-01
+    offense_map:
+      - { match: "Murder", group: homicide }
+      - { match: "Aggravated Assault", group: aggravated_assault }
+      - { match: "Robbery", group: robbery }
+      - { match: "Burglary", group: burglary }
+      - { match: "Theft", group: larceny_theft }
+      - { match: "Auto Theft", group: motor_vehicle_theft }
+    notes: Updated weekly (latest occurrence 2026-11-14 on 2026-11-20).
+
+  - slug: dallas
+    name: Dallas
+    state: TX
+    fips: "48"
+    lat: 32.7767
+    lon: -96.797
+    timezone: America/Chicago
+    adapter: socrata
+    status: verified
+    dataset_ref: www.dallasopendata.com/qv6i-rri7 # Police Incidents
+    date_field: date1 # text column, e.g. "2026-11-01 00:00:00.0000000"
+    timestamp_kind: floating
+    offense_field: nibrs_code
+    id_field: incidentnum
+    history_start: 2014-06-01
+    offense_map: *nibrs_codes
+    notes: Full volume from mid-2014; a handful of earlier records exist.
+
+  - slug: cincinnati
+    name: Cincinnati
+    state: OH
+    fips: "39"
+    lat: 39.1031
+    lon: -84.512
+    timezone: America/New_York
+    adapter: socrata
+    status: verified
+    dataset_ref: data.cincinnati-oh.gov/t9kw-3jfx # CPD Reported Crime Dataset
+    date_field: eventdate
+    timestamp_kind: floating
+    offense_field: starscategory
+    id_field: reportnumber
+    history_start: 2020-01-01
+    offense_map:
+      - { match: "Homicide", group: homicide }
+      - { match: "Aggravated Assault", group: aggravated_assault }
+      - { match: "Robbery", group: robbery }
+      - { match: "Burglary/BE", group: burglary }
+      - { match: "Personal/Other Theft", group: larceny_theft }
+      - { match: "Theft from Auto", group: larceny_theft }
+      - { match: "Auto Theft", group: motor_vehicle_theft }
+
+  - slug: montgomery-county-md
+    name: Montgomery County MD
+    state: MD
+    fips: "24"
+    lat: 39.1547
+    lon: -77.2405
+    timezone: America/New_York
+    adapter: socrata
+    status: verified
+    dataset_ref: data.montgomerycountymd.gov/icn6-v9z3 # Crime
+    date_field: start_date
+    timestamp_kind: floating
+    offense_field: nibrs_code
+    id_field: incident_id
+    history_start: 2016-07-01
+    offense_map: *nibrs_codes
+
+  - slug: oakland
+    name: Oakland
+    state: CA
+    fips: "06"
+    lat: 37.8044
+    lon: -122.2712
+    timezone: America/Los_Angeles
+    adapter: socrata
+    status: verified
+    dataset_ref: data.oaklandca.gov/ppgh-7dqv # CrimeWatch Data
+    date_field: datetime
+    timestamp_kind: floating
+    offense_field: crimetype
+    id_field: casenumber
+    history_start: 2018-01-01
+    offense_map:
+      - { match: "FELONY ASSAULT", group: aggravated_assault }
+      - { match: "ROBBERY", group: robbery }
+      - { regex: "BURG - (RESIDENTIAL|COMMERCIAL|OTHER)", group: burglary }
+      - { match: "PETTY THEFT", group: larceny_theft }
+      - { match: "GRAND THEFT", group: larceny_theft }
+      - { match: "BURG - AUTO", group: larceny_theft } # UCR: theft from motor vehicle
+      - { match: "STOLEN VEHICLE", group: motor_vehicle_theft }
+    notes: >-
+      HOMICIDE deliberately unmapped: 680 records in 2026 YTD is far above
+      Oakland's reported homicide count, so the category likely includes other
+      death investigations. Homicide is omitted for Oakland rather than guessed.
+
+  - slug: los-angeles
+    name: Los Angeles
+    state: CA
+    fips: "06"
+    lat: 34.0522
+    lon: -118.2437
+    timezone: America/Los_Angeles
+    adapter: socrata
+    status: verified
+    dataset_ref: data.lacity.org/k7nn-b2ep # LAPD NIBRS Offenses Dataset
+    date_field: date_occ
+    timestamp_kind: floating
+    offense_field: nibr_code
+    id_field: uniquenibrno
+    history_start: 2024-03-01
+    offense_map: *nibrs_codes
+    notes: >-
+      Expected to fail history (NIBRS feed starts 2024; the legacy 2020-2024
+      dataset stopped updating 2026-03) and freshness (latest occurrence
+      2026-10-31 on 2026-11-20).
+
+  - slug: new-york
+    name: New York City
+    state: NY
+    fips: "36"
+    lat: 40.7128
+    lon: -74.006
+    timezone: America/New_York
+    adapter: socrata
+    status: verified
+    dataset_ref: data.cityofnewyork.us/5uac-w243 # NYPD Complaint Data Current (Year To Date)
+    date_field: cmplnt_fr_dt
+    timestamp_kind: floating
+    offense_field: ky_cd
+    id_field: cmplnt_num
+    history_start: 2026-01-01
+    offense_map:
+      - { match: "101", group: homicide }
+      - { match: "106", group: aggravated_assault } # felony assault
+      - { match: "105", group: robbery }
+      - { match: "107", group: burglary }
+      - { match: "109", group: larceny_theft } # grand larceny
+      - { match: "341", group: larceny_theft } # petit larceny
+      - { match: "110", group: motor_vehicle_theft }
+    notes: >-
+      Expected to fail freshness: updated quarterly (latest occurrence
+      2026-09-30 on 2026-11-20). History before 2026 lives in a separate
+      dataset (qgea-i56i).
+
+  - slug: kansas-city-mo
+    name: Kansas City MO
+    state: MO
+    fips: "29"
+    lat: 39.0997
+    lon: -94.5786
+    timezone: America/Chicago
+    adapter: socrata
+    status: unsupported
+    dataset_ref: data.kcmo.org/f7wj-ckmw # KCPD Crime Data 2026
+    notes: One dataset per calendar year (2026 = f7wj-ckmw); v1 ingests a single dataset per city.
+
+  - slug: new-orleans
+    name: New Orleans
+    state: LA
+    fips: "22"
+    lat: 29.9511
+    lon: -90.0715
+    timezone: America/Chicago
+    adapter: socrata
+    status: unsupported
+    dataset_ref: data.nola.gov/agqi-9adb # Electronic Police Report 2025
+    notes: One dataset per calendar year, refreshed irregularly (last 2026-07); v1 ingests a single dataset.
+
+  # ---------------------------------------------------- other portals (Prompt 5)
+  - { slug: denver, name: Denver, state: CO, fips: "08", lat: 39.7392, lon: -104.9903, timezone: America/Denver, adapter: arcgis, status: todo }
+  - { slug: philadelphia, name: Philadelphia, state: PA, fips: "42", lat: 39.9526, lon: -75.1652, timezone: America/New_York, adapter: carto, status: todo }
+  - { slug: baltimore, name: Baltimore, state: MD, fips: "24", lat: 39.2904, lon: -76.6122, timezone: America/New_York, adapter: arcgis, status: todo }
+  - { slug: washington-dc, name: Washington DC, state: DC, fips: "11", lat: 38.9072, lon: -77.0369, timezone: America/New_York, adapter: arcgis, status: todo }
+  - { slug: boston, name: Boston, state: MA, fips: "25", lat: 42.3601, lon: -71.0589, timezone: America/New_York, adapter: ckan, status: todo }
+  - { slug: detroit, name: Detroit, state: MI, fips: "26", lat: 42.3314, lon: -83.0458, timezone: America/Detroit, adapter: arcgis, status: todo }
+  - { slug: louisville, name: Louisville, state: KY, fips: "21", lat: 38.2527, lon: -85.7585, timezone: America/Kentucky/Louisville, adapter: arcgis, status: todo }
+  - { slug: nashville, name: Nashville, state: TN, fips: "47", lat: 36.1627, lon: -86.7816, timezone: America/Chicago, adapter: arcgis, status: todo, notes: "Not on Socrata (data.nashville.gov returned 404 on 2026-11-20)." }
+  - { slug: minneapolis, name: Minneapolis, state: MN, fips: "27", lat: 44.9778, lon: -93.265, timezone: America/Chicago, adapter: arcgis, status: todo }
+  - { slug: phoenix, name: Phoenix, state: AZ, fips: "04", lat: 33.4484, lon: -112.074, timezone: America/Phoenix, adapter: ckan, status: todo }
+  - { slug: memphis, name: Memphis, state: TN, fips: "47", lat: 35.1495, lon: -90.049, timezone: America/Chicago, adapter: arcgis, status: todo, notes: "Not on Socrata (data.memphistn.gov returned 404 on 2026-11-20)." }
+  - { slug: raleigh, name: Raleigh, state: NC, fips: "37", lat: 35.7796, lon: -78.6382, timezone: America/New_York, adapter: arcgis, status: todo }
+  - { slug: tucson, name: Tucson, state: AZ, fips: "04", lat: 32.2226, lon: -110.9747, timezone: America/Phoenix, adapter: arcgis, status: todo }

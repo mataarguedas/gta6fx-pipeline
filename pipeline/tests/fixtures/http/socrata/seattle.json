@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.seattle.gov/resource/tazs-3rd5.json",
+  "params": {
+    "$select": "report_number,offense_date,nibrs_offense_code",
+    "$where": "offense_date >= '2026-11-01' AND offense_date < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "report_number": "2026-919960",
+      "offense_date": "2026-11-01T19:00:00.000",
+      "nibrs_offense_code": "23F"
+    },
+    {
+      "report_number": "2026-326241",
+      "offense_date": "2026-11-01T19:02:00.000",
+      "nibrs_offense_code": "90D"
+    },
+    {
+      "report_number": "2026-325493",
+      "offense_date": "2026-11-01T01:58:00.000",
+      "nibrs_offense_code": "520"
+    },
+    {
+      "report_number": "2026-919893",
+      "offense_date": "2026-11-01T02:00:00.000",
+      "nibrs_offense_code": "23F"
+    },
+    {
+      "report_number": "2026-325519",
+      "offense_date": "2026-11-01T02:28:00.000",
+      "nibrs_offense_code": "999"
+    },
+    {
+      "report_number": "2026-919982",
+      "offense_date": "2026-11-01T22:00:00.000",
+      "nibrs_offense_code": "220"
+    }
+  ]
+}

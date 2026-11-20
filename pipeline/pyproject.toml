@@ -6,10 +6,14 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "alembic>=1.14",
   "gta6fx-contracts",
+  "httpx>=0.28",
   "psycopg[binary]>=3.2",
+  "pyarrow>=18",
   "pydantic-settings>=2.6",
+  "pyyaml>=6.0",
   "sqlalchemy>=2.0.36",
   "typer>=0.15",
+  "tzdata>=2024.1",
 ]
 
 [project.scripts]
