@@ -1,6 +1,6 @@
 """`gta6fx` command-line interface.
 
-Further sub-commands (ingest, analyze, run, db, cities) are added by later
+Further sub-commands (ingest, analyze, run, cities) are added by later
 build steps; see PROMPTS.md.
 """
 
@@ -21,6 +21,78 @@ app = typer.Typer(
 
 contracts_app = typer.Typer(help="Data contract tooling.", no_args_is_help=True)
 app.add_typer(contracts_app, name="contracts")
+
+db_app = typer.Typer(help="Database migrations (Alembic).", no_args_is_help=True)
+app.add_typer(db_app, name="db")
+
+DatabaseUrlOption = Annotated[
+    str | None,
+    typer.Option(
+        "--database-url",
+        envvar="DATABASE_URL",
+        show_envvar=True,
+        show_default=False,
+        help="Postgres DSN (defaults to DATABASE_URL, then the local docker compose DB).",
+    ),
+]
+
+
+def _db_url(override: str | None) -> str:
+    from gta6fx.config.settings import Settings, normalize_database_url
+
+    return normalize_database_url(override) if override else Settings().database_url
+
+
+def _db_fail(exc: Exception) -> typer.Exit:
+    # Never echo the DSN: it may contain a password.
+    typer.echo(f"error: database operation failed ({type(exc).__name__})", err=True)
+    return typer.Exit(1)
+
+
+@db_app.command("upgrade")
+def db_upgrade(
+    revision: Annotated[str, typer.Argument(help="Target revision.")] = "head",
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """Apply migrations up to REVISION (default: head)."""
+    from gta6fx.db import migrate
+
+    try:
+        migrate.upgrade(_db_url(database_url), revision)
+        current = migrate.current_revision(_db_url(database_url))
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    typer.echo(f"database at revision {current}")
+
+
+@db_app.command("downgrade")
+def db_downgrade(
+    revision: Annotated[str, typer.Argument(help="Target revision, e.g. -1 or base.")],
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """Revert migrations down to REVISION."""
+    from gta6fx.db import migrate
+
+    try:
+        migrate.downgrade(_db_url(database_url), revision)
+        current = migrate.current_revision(_db_url(database_url))
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    typer.echo(f"database at revision {current or 'base'}")
+
+
+@db_app.command("current")
+def db_current(database_url: DatabaseUrlOption = None) -> None:
+    """Show the database's current revision and the latest available one."""
+    from gta6fx.db import migrate
+
+    try:
+        current = migrate.current_revision(_db_url(database_url))
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    head = migrate.head_revision()
+    state = "up to date" if current == head else "behind head"
+    typer.echo(f"current: {current or 'base'}  head: {head}  ({state})")
 
 
 def _version_callback(value: bool) -> None:

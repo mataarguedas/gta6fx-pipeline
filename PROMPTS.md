@@ -53,7 +53,7 @@ Done when: schema, TS types, and Zod are generated and committed; all tests gree
 
 ---
 
-## Prompt 3 — Database schema, migrations, repositories
+## Prompt 3 — Database schema, migrations, repositories — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4 (Python), PRD.md §4.4, §8.3, §10 (fallback note).

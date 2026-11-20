@@ -28,7 +28,7 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   ├── src/gta6fx/
 │   │   ├── cli.py             # `gta6fx` Typer CLI
 │   │   ├── config/            # settings (pydantic-settings), cities.yaml, offenses.yaml, holidays
-│   │   ├── db/                # SQLAlchemy models, repositories, Alembic migrations
+│   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
 │   │   ├── ingest/            # adapters: socrata, arcgis, ckan, carto; rtci; fbi; census; trends
 │   │   ├── transform/         # aggregation, calendar features, granularity chooser
 │   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
@@ -54,7 +54,10 @@ uv sync                                   # install
 uv run ruff check . && uv run ruff format --check .
 uv run mypy pipeline/src contracts
 uv run pytest -q                          # all python tests (no network; skips integration + slow)
-uv run pytest -m integration              # needs local Postgres (docker compose up db)
+uv run pytest -m integration              # needs local Postgres (docker compose up db); uses throwaway DBs
+uv run gta6fx db upgrade                  # apply Alembic migrations (DATABASE_URL or local compose DB)
+uv run gta6fx db current                  # show current vs head revision
+uv run gta6fx db downgrade -1             # revert one migration
 uv run pytest -m slow                     # full-size statistical simulations
 uv run gta6fx --help                      # CLI
 uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI
@@ -137,6 +140,7 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 | `DATA_BASE_URL` | web | e.g. `https://data.<domain>/v1/latest` |
 | `DATA_SOURCE` (`remote`\|`fixture`), `FIXTURE_STATE` | web | Local dev / tests / previews |
 | `HEALTHCHECK_URL` | pipeline (optional) | Run-completion ping |
+| `TEST_DATABASE_URL` | tests only (optional) | Postgres used by `pytest -m integration` to create throwaway DBs (falls back to `DATABASE_URL`, then the local compose DB) |
 
 ## 8. Working style
 - Read the relevant PRD section before coding. If PRD and code disagree, follow the PRD and flag the conflict. If PRD is silent, choose the simplest option and note it in your summary.

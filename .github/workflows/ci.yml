@@ -43,6 +43,46 @@ jobs:
       - name: Pytest
         run: uv run pytest -q
 
+  integration:
+    name: Python integration (Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: gta6fx
+          POSTGRES_PASSWORD: gta6fx # throwaway CI database
+          POSTGRES_DB: gta6fx
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gta6fx -d gta6fx"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://gta6fx:gta6fx@localhost:5432/gta6fx
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync workspace
+        run: uv sync --locked
+
+      - name: Migrate
+        run: uv run gta6fx db upgrade --database-url "$TEST_DATABASE_URL"
+
+      - name: Pytest (integration)
+        run: uv run pytest -m integration -q
+
   contracts:
     name: Contracts in sync (schema, TS, Zod)
     runs-on: ubuntu-latest

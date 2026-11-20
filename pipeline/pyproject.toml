@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "Nightly ingestion, modeling, and publishing pipeline for GTA 6 Effect Tracker"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "alembic>=1.14",
   "gta6fx-contracts",
+  "psycopg[binary]>=3.2",
+  "pydantic-settings>=2.6",
+  "sqlalchemy>=2.0.36",
   "typer>=0.15",
 ]
 
