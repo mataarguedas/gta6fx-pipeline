@@ -1,0 +1,43 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.kcmo.org/resource/f7wj-ckmw.json",
+  "params": {
+    "$select": "report,from_date,ibrs",
+    "$where": "from_date >= '2026-11-01' AND from_date < '2026-11-02'",
+    "$order": ":id",
+    "$limit": "6",
+    "$offset": "0"
+  },
+  "body": [
+    {
+      "report": "KC26066451",
+      "from_date": "2026-11-01T00:11:00.000",
+      "ibrs": "23H"
+    },
+    {
+      "report": "KC26066451",
+      "from_date": "2026-11-01T00:11:00.000",
+      "ibrs": "23H"
+    },
+    {
+      "report": "KC26066452",
+      "from_date": "2026-11-01T00:53:00.000",
+      "ibrs": "90C"
+    },
+    {
+      "report": "KC26066454",
+      "from_date": "2026-11-01T00:45:00.000",
+      "ibrs": "13B"
+    },
+    {
+      "report": "KC26066454",
+      "from_date": "2026-11-01T00:45:00.000",
+      "ibrs": "13B"
+    },
+    {
+      "report": "KC26066454",
+      "from_date": "2026-11-01T00:45:00.000",
+      "ibrs": "13B"
+    }
+  ]
+}

@@ -19,6 +19,7 @@ You are working on a portfolio web app that estimates **whether reported US crim
 ```
 .
 ├── PRD.md  CLAUDE.md  PROMPTS.md  DESIGN.md
+├── docs/                      # generated + hand-written reports (city-verification.md, runbooks)
 ├── contracts/                 # pydantic models = source of truth for published JSON
 │   ├── gta6fx_contracts/      # python package (imported by pipeline)
 │   ├── schema/                # generated JSON Schema (committed)
@@ -27,9 +28,10 @@ You are working on a portfolio web app that estimates **whether reported US crim
 ├── pipeline/
 │   ├── src/gta6fx/
 │   │   ├── cli.py             # `gta6fx` Typer CLI
-│   │   ├── config/            # settings (pydantic-settings), cities.yaml, offenses.yaml, holidays
+│   │   ├── config/            # settings, cities.yaml (+ generated cities.verified.yaml), offenses.yaml, registry.py
+│   │   ├── cities_verify.py   # PRD §4.3 inclusion rules, verified file + report
 │   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
-│   │   ├── ingest/            # http.py (shared client), base.py (CityAdapter), socrata, arcgis, ckan, carto; rtci; fbi; census; trends
+│   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py; rtci; fbi; census; trends
 │   │   ├── transform/         # mapping.py (offense map), aggregation, calendar features, granularity chooser
 │   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
 │   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
@@ -58,6 +60,8 @@ uv run pytest -m integration              # needs local Postgres (docker compose
 uv run gta6fx db upgrade                  # apply Alembic migrations (DATABASE_URL or local compose DB)
 uv run gta6fx db current                  # show current vs head revision
 uv run gta6fx db downgrade -1             # revert one migration
+uv run gta6fx cities verify               # LIVE: apply PRD §4.3 rules; writes cities.verified.yaml + docs/city-verification.md
+uv run gta6fx cities verify --city denver # LIVE: check one city, print only
 uv run pytest -m slow                     # full-size statistical simulations
 uv run gta6fx --help                      # CLI
 uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI

@@ -1,0 +1,64 @@
+{
+  "_recorded": "2026-11-20",
+  "layer_url": "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Crime_Data/FeatureServer/0",
+  "layer": {
+    "objectIdField": "OBJECTID",
+    "maxRecordCount": 2000
+  },
+  "params": {
+    "where": "Occurred_Date >= TIMESTAMP '2026-11-01 00:00:00' AND Occurred_Date < TIMESTAMP '2026-11-02 00:00:00'",
+    "outFields": "Case_Number,Occurred_Date,NIBRS_Code",
+    "returnGeometry": "false",
+    "orderByFields": "OBJECTID",
+    "resultOffset": "0",
+    "resultRecordCount": "6",
+    "f": "json"
+  },
+  "body": {
+    "features": [
+      {
+        "attributes": {
+          "Case_Number": "26-315950",
+          "Occurred_Date": 1793495400000,
+          "NIBRS_Code": "13A "
+        }
+      },
+      {
+        "attributes": {
+          "Case_Number": "26-316017",
+          "Occurred_Date": 1793494920000,
+          "NIBRS_Code": "120"
+        }
+      },
+      {
+        "attributes": {
+          "Case_Number": "26-316092",
+          "Occurred_Date": 1793494800000,
+          "NIBRS_Code": "290"
+        }
+      },
+      {
+        "attributes": {
+          "Case_Number": "26-316281",
+          "Occurred_Date": 1793520000000,
+          "NIBRS_Code": "23H "
+        }
+      },
+      {
+        "attributes": {
+          "Case_Number": "26-316459",
+          "Occurred_Date": 1793535780000,
+          "NIBRS_Code": "13B "
+        }
+      },
+      {
+        "attributes": {
+          "Case_Number": "26-316471",
+          "Occurred_Date": 1793538120000,
+          "NIBRS_Code": "23C "
+        }
+      }
+    ],
+    "exceededTransferLimit": false
+  }
+}

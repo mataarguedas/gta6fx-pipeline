@@ -1,0 +1,44 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://data.boston.gov/api/3/action/datastore_search_sql",
+  "params": {
+    "sql": "SELECT \"INCIDENT_NUMBER\", \"OCCURRED_ON_DATE\", \"OFFENSE_CODE\" FROM \"b973d8cb-eeb2-4e7e-99da-c92938efc9c0\" WHERE \"OCCURRED_ON_DATE\" >= '2026-11-01' AND \"OCCURRED_ON_DATE\" < '2026-11-02' ORDER BY \"_id\" LIMIT 6 OFFSET 0"
+  },
+  "body": {
+    "success": true,
+    "result": {
+      "records": [
+        {
+          "INCIDENT_NUMBER": "262095777",
+          "OCCURRED_ON_DATE": "2026-11-01 08:52:00+00",
+          "OFFENSE_CODE": "3301"
+        },
+        {
+          "INCIDENT_NUMBER": "262095851",
+          "OCCURRED_ON_DATE": "2026-11-01 13:09:00+00",
+          "OFFENSE_CODE": "3115"
+        },
+        {
+          "INCIDENT_NUMBER": "262095949",
+          "OCCURRED_ON_DATE": "2026-11-01 20:25:00+00",
+          "OFFENSE_CODE": "301"
+        },
+        {
+          "INCIDENT_NUMBER": "262095968",
+          "OCCURRED_ON_DATE": "2026-11-01 21:53:00+00",
+          "OFFENSE_CODE": "3115"
+        },
+        {
+          "INCIDENT_NUMBER": "262095797",
+          "OCCURRED_ON_DATE": "2026-11-01 10:09:00+00",
+          "OFFENSE_CODE": "1832"
+        },
+        {
+          "INCIDENT_NUMBER": "262096088",
+          "OCCURRED_ON_DATE": "2026-11-01 00:00:00+00",
+          "OFFENSE_CODE": "617"
+        }
+      ]
+    }
+  }
+}

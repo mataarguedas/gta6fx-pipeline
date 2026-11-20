@@ -68,7 +68,7 @@ warn_required_dynamic_aliases = true
 # ---------- pytest ----------
 [tool.pytest.ini_options]
 testpaths = ["contracts/tests", "pipeline/tests"]
-pythonpath = ["contracts/tests"]
+pythonpath = ["contracts/tests", "pipeline/tests/unit"]
 addopts = "-ra --strict-markers --import-mode=importlib -m 'not integration and not slow'"
 markers = [
   "integration: needs local Postgres (docker compose up db)",

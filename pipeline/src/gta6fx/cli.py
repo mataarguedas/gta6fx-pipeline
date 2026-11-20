@@ -25,6 +25,84 @@ app.add_typer(contracts_app, name="contracts")
 db_app = typer.Typer(help="Database migrations (Alembic).", no_args_is_help=True)
 app.add_typer(db_app, name="db")
 
+cities_app = typer.Typer(help="City registry tooling.", no_args_is_help=True)
+app.add_typer(cities_app, name="cities")
+
+
+@cities_app.command("verify")
+def cities_verify(
+    as_of: Annotated[
+        str | None, typer.Option("--as-of", help="Check date (YYYY-MM-DD); default today (UTC).")
+    ] = None,
+    city: Annotated[
+        list[str] | None, typer.Option("--city", help="Only check these slugs (repeatable).")
+    ] = None,
+    write: Annotated[
+        bool | None,
+        typer.Option(
+            "--write/--no-write",
+            help="Write cities.verified.yaml and the report (default: only for a full run).",
+        ),
+    ] = None,
+    root: Annotated[
+        Path | None, typer.Option("--root", help="Repository root (default: auto-detect).")
+    ] = None,
+) -> None:
+    """Apply the PRD §4.3 inclusion rules to every candidate city (live, once)."""
+    import datetime as dt
+
+    from gta6fx.cities_verify import (
+        REPORT_FILE,
+        TARGET_MIN,
+        VERIFIED_FILE,
+        CityResult,
+        VerifyRules,
+        build_verified,
+        dump_verified,
+        render_report,
+        verify_all,
+    )
+    from gta6fx.config.registry import load_cities
+    from gta6fx.config.settings import Settings
+    from gta6fx.ingest.adapters import AdapterRegistry
+    from gta6fx.ingest.http import make_http_client
+
+    day = dt.date.fromisoformat(as_of) if as_of else dt.datetime.now(dt.UTC).date()
+    settings = Settings()
+    token = settings.socrata_app_token.get_secret_value() if settings.socrata_app_token else None
+    rules = VerifyRules()
+
+    def show(r: CityResult) -> None:
+        mark = "INCLUDED" if r.included else "excluded"
+        typer.echo(f"{mark:9} {r.slug:22} {'; '.join(r.reasons) if not r.included else r.latest}")
+
+    with make_http_client(settings.repo_url) as http:
+        registry = AdapterRegistry(http, socrata_app_token=token)
+        results = verify_all(
+            load_cities(),
+            lambda c: registry.for_kind(c.adapter),
+            day,
+            rules,
+            only=city,
+            on_result=show,
+        )
+    verified = build_verified(results, day, rules)
+    n = len(verified.included)
+    typer.echo(f"\n{n} included, {len(verified.excluded)} excluded (target >= {TARGET_MIN}).")
+
+    if write if write is not None else not city:
+        try:
+            repo = find_repo_root(root)
+        except ExportError as exc:
+            typer.echo(f"error: {exc}", err=True)
+            raise typer.Exit(2) from exc
+        (repo / VERIFIED_FILE).write_text(dump_verified(verified), encoding="utf-8")
+        report = repo / REPORT_FILE
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(render_report(results, verified), encoding="utf-8")
+        typer.echo(f"wrote {VERIFIED_FILE} and {REPORT_FILE}")
+
+
 DatabaseUrlOption = Annotated[
     str | None,
     typer.Option(

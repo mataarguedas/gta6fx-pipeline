@@ -24,7 +24,7 @@ BASE_GROUPS: tuple[str, ...] = (
 
 AdapterKind = Literal["socrata", "arcgis", "ckan", "carto"]
 CityStatus = Literal["verified", "todo", "unsupported"]
-TimestampKind = Literal["floating", "utc"]
+TimestampKind = Literal["floating", "utc", "wallclock"]
 
 
 class _Strict(BaseModel):
@@ -100,7 +100,64 @@ class SocrataRef(_Strict):
     dataset_id: str
 
 
-_SOCRATA_REF = re.compile(r"^(?P<domain>[a-z0-9.-]+\.[a-z]{2,})/(?P<id>[a-z0-9]{4}-[a-z0-9]{4})$")
+_HOST = r"(?P<host>[a-z0-9.-]+\.[a-z]{2,})"
+DATASET_REF_PATTERNS: dict[str, re.Pattern[str]] = {
+    # domain/abcd-1234
+    "socrata": re.compile(rf"^{_HOST}/(?P<id>[a-z0-9]{{4}}-[a-z0-9]{{4}})$"),
+    # full layer URL: https://.../FeatureServer/0 (or MapServer/12)
+    "arcgis": re.compile(r"^https://[^\s?#]+/(Feature|Map)Server/\d+$"),
+    # host/resource-uuid (CKAN datastore resource)
+    "ckan": re.compile(
+        rf"^{_HOST}/(?P<id>[0-9a-f]{{8}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{12}})$"
+    ),
+    # host/table (Carto SQL API)
+    "carto": re.compile(rf"^{_HOST}/(?P<id>[a-z_][a-z0-9_]*)$"),
+}
+_SOCRATA_REF = DATASET_REF_PATTERNS["socrata"]
+
+DATASET_REF_HINTS = {
+    "socrata": "'domain/abcd-1234'",
+    "arcgis": "'https://.../FeatureServer/<layer>'",
+    "ckan": "'host/<resource uuid>'",
+    "carto": "'host/<table>'",
+}
+
+#: Column names are interpolated into SQL/SoQL, so only plain identifiers are allowed.
+_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def check_dataset_ref(adapter: str, ref: str) -> None:
+    if not DATASET_REF_PATTERNS[adapter].match(ref):
+        raise ValueError(
+            f"{adapter} dataset_ref must look like {DATASET_REF_HINTS[adapter]}: {ref!r}"
+        )
+
+
+def split_ref(adapter: str, ref: str) -> tuple[str, str]:
+    """(host, dataset id) for socrata/ckan/carto refs."""
+    m = DATASET_REF_PATTERNS[adapter].match(ref)
+    if not m or adapter == "arcgis":
+        raise ValueError(f"cannot split {adapter} dataset_ref {ref!r}")
+    return m["host"], m["id"]
+
+
+class ArchiveDataset(_Strict):
+    """An older dataset (e.g. one per year) with the same date/offense columns.
+
+    It is queried for any window that starts on or before ``covers_until`` (the
+    last date it can contain). Datasets partitioned by *report* date can hold
+    occurrences from earlier years, so later datasets are always queried too.
+    """
+
+    dataset_ref: str
+    covers_until: dt.date
+    id_field: str | None = None  # overrides the city's id_field when columns were renamed
+    note: str | None = None
+
+
+class DatasetSegment(_Strict):
+    dataset_ref: str
+    id_field: str | None
 
 
 class CityConfig(_Strict):
@@ -120,6 +177,7 @@ class CityConfig(_Strict):
     id_field: str | None = None
     history_start: dt.date | None = None
     offense_map: tuple[OffenseRule, ...] = ()
+    archives: tuple[ArchiveDataset, ...] = ()
     notes: str | None = None
 
     @field_validator("timezone")
@@ -144,13 +202,34 @@ class CityConfig(_Strict):
             raise ValueError(f"{self.slug}: verified city is missing {missing}")
         if not self.offense_map:
             raise ValueError(f"{self.slug}: verified city needs an offense_map")
-        if self.adapter == "socrata":
-            assert self.dataset_ref is not None
-            if not _SOCRATA_REF.match(self.dataset_ref):
-                raise ValueError(
-                    f"{self.slug}: socrata dataset_ref must look like 'domain/abcd-1234'"
-                )
+        assert self.dataset_ref is not None
+        try:
+            check_dataset_ref(self.adapter, self.dataset_ref)
+            for a in self.archives:
+                check_dataset_ref(self.adapter, a.dataset_ref)
+        except ValueError as exc:
+            raise ValueError(f"{self.slug}: {exc}") from exc
+        fields = [self.date_field, self.offense_field, self.id_field]
+        fields += [a.id_field for a in self.archives]
+        bad = [f for f in fields if f is not None and not _IDENTIFIER.match(f)]
+        if bad:
+            raise ValueError(f"{self.slug}: field names must be plain identifiers: {bad}")
+        until = [a.covers_until for a in self.archives]
+        if until != sorted(set(until)):
+            raise ValueError(f"{self.slug}: archives must be ordered by covers_until, no ties")
         return self
+
+    def segments(self, start: dt.date) -> list[DatasetSegment]:
+        """Datasets to query for a window starting at ``start`` (archives first, then current)."""
+        if self.dataset_ref is None:
+            raise ValueError(f"{self.slug} has no dataset_ref")
+        out = [
+            DatasetSegment(dataset_ref=a.dataset_ref, id_field=a.id_field or self.id_field)
+            for a in self.archives
+            if a.covers_until >= start
+        ]
+        out.append(DatasetSegment(dataset_ref=self.dataset_ref, id_field=self.id_field))
+        return out
 
     @property
     def tz(self) -> ZoneInfo:
@@ -160,13 +239,14 @@ class CityConfig(_Strict):
     def mapped_groups(self) -> set[str]:
         return {r.group for r in self.offense_map}
 
-    def socrata_ref(self) -> SocrataRef:
-        if self.adapter != "socrata" or self.dataset_ref is None:
+    def socrata_ref(self, dataset_ref: str | None = None) -> SocrataRef:
+        ref = dataset_ref or self.dataset_ref
+        if self.adapter != "socrata" or ref is None:
             raise ValueError(f"{self.slug} is not a configured socrata city")
-        m = _SOCRATA_REF.match(self.dataset_ref)
+        m = _SOCRATA_REF.match(ref)
         if not m:
-            raise ValueError(f"{self.slug}: bad socrata dataset_ref {self.dataset_ref!r}")
-        return SocrataRef(domain=m["domain"], dataset_id=m["id"])
+            raise ValueError(f"{self.slug}: bad socrata dataset_ref {ref!r}")
+        return SocrataRef(domain=m["host"], dataset_id=m["id"])
 
 
 class CitiesConfig(_Strict):

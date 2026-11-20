@@ -1,0 +1,41 @@
+{
+  "_recorded": "2026-11-20",
+  "url": "https://phl.carto.com/api/v2/sql",
+  "params": {
+    "q": "SELECT \"dc_key\", \"dispatch_date\", \"ucr_general\" FROM incidents_part1_part2 WHERE \"dispatch_date\" >= '2026-11-01' AND \"dispatch_date\" < '2026-11-02' ORDER BY \"cartodb_id\" LIMIT 6 OFFSET 0"
+  },
+  "body": {
+    "rows": [
+      {
+        "dc_key": 202626060217,
+        "dispatch_date": "2026-11-01",
+        "ucr_general": "400"
+      },
+      {
+        "dc_key": 202602057662,
+        "dispatch_date": "2026-11-01",
+        "ucr_general": "400"
+      },
+      {
+        "dc_key": 202635087289,
+        "dispatch_date": "2026-11-01",
+        "ucr_general": "400"
+      },
+      {
+        "dc_key": 202635087355,
+        "dispatch_date": "2026-11-01",
+        "ucr_general": "400"
+      },
+      {
+        "dc_key": 202605018146,
+        "dispatch_date": "2026-11-01",
+        "ucr_general": "400"
+      },
+      {
+        "dc_key": 202639079316,
+        "dispatch_date": "2026-11-01",
+        "ucr_general": "400"
+      }
+    ]
+  }
+}

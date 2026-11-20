@@ -1,0 +1,64 @@
+{
+  "_recorded": "2026-11-20",
+  "layer_url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/41",
+  "layer": {
+    "objectIdField": "OBJECTID",
+    "maxRecordCount": 2000
+  },
+  "params": {
+    "where": "START_DATE >= TIMESTAMP '2026-11-01 00:00:00' AND START_DATE < TIMESTAMP '2026-11-02 00:00:00'",
+    "outFields": "CCN,START_DATE,OFFENSE",
+    "returnGeometry": "false",
+    "orderByFields": "OBJECTID",
+    "resultOffset": "0",
+    "resultRecordCount": "6",
+    "f": "json"
+  },
+  "body": {
+    "features": [
+      {
+        "attributes": {
+          "CCN": "26156957",
+          "START_DATE": 1793509200000,
+          "OFFENSE": "THEFT/OTHER"
+        }
+      },
+      {
+        "attributes": {
+          "CCN": "26157469",
+          "START_DATE": 1793594940000,
+          "OFFENSE": "THEFT/OTHER"
+        }
+      },
+      {
+        "attributes": {
+          "CCN": "26424289",
+          "START_DATE": 1793591100000,
+          "OFFENSE": "THEFT/OTHER"
+        }
+      },
+      {
+        "attributes": {
+          "CCN": "26157394",
+          "START_DATE": 1793581320000,
+          "OFFENSE": "THEFT/OTHER"
+        }
+      },
+      {
+        "attributes": {
+          "CCN": "26158127",
+          "START_DATE": 1793574000000,
+          "OFFENSE": "THEFT F/AUTO"
+        }
+      },
+      {
+        "attributes": {
+          "CCN": "26156987",
+          "START_DATE": 1793512020000,
+          "OFFENSE": "THEFT/OTHER"
+        }
+      }
+    ],
+    "exceededTransferLimit": false
+  }
+}

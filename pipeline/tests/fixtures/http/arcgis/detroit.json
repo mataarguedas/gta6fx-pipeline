@@ -1,0 +1,64 @@
+{
+  "_recorded": "2026-11-20",
+  "layer_url": "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/RMS_Crime_Incidents/FeatureServer/0",
+  "layer": {
+    "objectIdField": "ESRI_OID",
+    "maxRecordCount": 2000
+  },
+  "params": {
+    "where": "incident_occurred_at >= TIMESTAMP '2026-11-01 00:00:00' AND incident_occurred_at < TIMESTAMP '2026-11-02 00:00:00'",
+    "outFields": "crime_id,incident_occurred_at,offense_category",
+    "returnGeometry": "false",
+    "orderByFields": "ESRI_OID",
+    "resultOffset": "0",
+    "resultRecordCount": "6",
+    "f": "json"
+  },
+  "body": {
+    "features": [
+      {
+        "attributes": {
+          "crime_id": "4390712",
+          "incident_occurred_at": 1793494680000,
+          "offense_category": "DAMAGE TO PROPERTY"
+        }
+      },
+      {
+        "attributes": {
+          "crime_id": "4390712",
+          "incident_occurred_at": 1793494680000,
+          "offense_category": "AGGRAVATED ASSAULT"
+        }
+      },
+      {
+        "attributes": {
+          "crime_id": "4390889",
+          "incident_occurred_at": 1793513160000,
+          "offense_category": "AGGRAVATED ASSAULT"
+        }
+      },
+      {
+        "attributes": {
+          "crime_id": "4390889",
+          "incident_occurred_at": 1793513160000,
+          "offense_category": "DAMAGE TO PROPERTY"
+        }
+      },
+      {
+        "attributes": {
+          "crime_id": "4390889",
+          "incident_occurred_at": 1793513160000,
+          "offense_category": "AGGRAVATED ASSAULT"
+        }
+      },
+      {
+        "attributes": {
+          "crime_id": "4397054",
+          "incident_occurred_at": 1793530800000,
+          "offense_category": "STOLEN VEHICLE"
+        }
+      }
+    ],
+    "exceededTransferLimit": false
+  }
+}

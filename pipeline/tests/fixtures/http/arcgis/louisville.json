@@ -1,0 +1,64 @@
+{
+  "_recorded": "2026-11-20",
+  "layer_url": "https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/crime_data_2026/FeatureServer/0",
+  "layer": {
+    "objectIdField": "ObjectId",
+    "maxRecordCount": 1000
+  },
+  "params": {
+    "where": "date_occurred >= TIMESTAMP '2026-11-01 00:00:00' AND date_occurred < TIMESTAMP '2026-11-02 00:00:00'",
+    "outFields": "incident_number,date_occurred,nibrs_code",
+    "returnGeometry": "false",
+    "orderByFields": "ObjectId",
+    "resultOffset": "0",
+    "resultRecordCount": "6",
+    "f": "json"
+  },
+  "body": {
+    "features": [
+      {
+        "attributes": {
+          "incident_number": "LMPD26133333",
+          "date_occurred": 1793518200000,
+          "nibrs_code": "13C"
+        }
+      },
+      {
+        "attributes": {
+          "incident_number": "LMPD26134013",
+          "date_occurred": 1793563200000,
+          "nibrs_code": "23H"
+        }
+      },
+      {
+        "attributes": {
+          "incident_number": "LMPD26133837",
+          "date_occurred": 1793574000000,
+          "nibrs_code": "240"
+        }
+      },
+      {
+        "attributes": {
+          "incident_number": "LMPD26134625",
+          "date_occurred": 1793556300000,
+          "nibrs_code": "23G"
+        }
+      },
+      {
+        "attributes": {
+          "incident_number": "LMPD26131503",
+          "date_occurred": 1793505600000,
+          "nibrs_code": "240"
+        }
+      },
+      {
+        "attributes": {
+          "incident_number": "LMPD26132024",
+          "date_occurred": 1793502000000,
+          "nibrs_code": "23A"
+        }
+      }
+    ],
+    "exceededTransferLimit": false
+  }
+}

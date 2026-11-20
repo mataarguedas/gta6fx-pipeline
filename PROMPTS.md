@@ -101,7 +101,7 @@ Done when: Socrata adapter tests are green and cities.yaml has verified Socrata 
 
 ---
 
-## Prompt 5 — ArcGIS / CKAN / Carto adapters and the verify-cities command
+## Prompt 5 — ArcGIS / CKAN / Carto adapters and the verify-cities command — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4, §5 and PRD.md §4.3 (inclusion rules), §4.4.

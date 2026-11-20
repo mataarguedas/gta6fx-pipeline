@@ -172,3 +172,99 @@ def test_lookup_helpers() -> None:
     with pytest.raises(KeyError):
         CITIES.get("atlantis")
     assert all(c.status == "todo" for c in CITIES.by_status("todo"))
+
+
+# --------------------------------------------------------------------------------------
+# dataset refs, archives, identifiers (Prompt 5)
+# --------------------------------------------------------------------------------------
+
+ALL_FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "http"
+
+
+@pytest.mark.parametrize(
+    "city", [c for c in CITIES.cities if c.status == "verified"], ids=lambda c: c.slug
+)
+def test_every_verified_city_has_a_recorded_fixture(city: CityConfig) -> None:
+    assert (ALL_FIXTURES / city.adapter / f"{city.slug}.json").is_file()
+    assert len(city.mapped_groups) >= 4
+
+
+@pytest.mark.parametrize(
+    ("adapter", "ref", "ok"),
+    [
+        ("socrata", "data.example.gov/abcd-1234", True),
+        ("socrata", "https://data.example.gov/abcd-1234", False),
+        ("arcgis", "https://g.example.gov/arcgis/rest/services/X/FeatureServer/0", True),
+        ("arcgis", "https://g.example.gov/arcgis/rest/services/X/MapServer/12", True),
+        ("arcgis", "https://g.example.gov/arcgis/rest/services/X/FeatureServer", False),
+        ("arcgis", "http://g.example.gov/x/FeatureServer/0", False),
+        ("ckan", "data.example.gov/0123abcd-0000-1111-2222-333344445555", True),
+        ("ckan", "data.example.gov/not-a-uuid", False),
+        ("carto", "phl.carto.com/incidents_part1_part2", True),
+        ("carto", "phl.carto.com/drop table", False),
+    ],
+)
+def test_dataset_ref_patterns(adapter: str, ref: str, ok: bool) -> None:
+    kw: dict[str, Any] = {"adapter": adapter, "dataset_ref": ref}
+    if ok:
+        CityConfig.model_validate(_city(**kw))
+    else:
+        with pytest.raises(ValidationError, match="dataset_ref"):
+            CityConfig.model_validate(_city(**kw))
+
+
+@pytest.mark.parametrize("field", ["date_field", "offense_field", "id_field"])
+def test_field_names_must_be_identifiers(field: str) -> None:
+    with pytest.raises(ValidationError, match="identifiers"):
+        CityConfig.model_validate(_city(**{field: "x; DROP TABLE y"}))
+
+
+def _archive(ref: str, until: str, **kw: Any) -> dict[str, Any]:
+    return {"dataset_ref": ref, "covers_until": until, **kw}
+
+
+def test_archives_must_be_ordered_and_valid() -> None:
+    a21 = _archive("data.example.gov/aaaa-2021", "2021-12-31")
+    a22 = _archive("data.example.gov/aaaa-2022", "2022-12-31", id_field="report_no")
+    CityConfig.model_validate(_city(archives=[a21, a22]))
+    with pytest.raises(ValidationError, match="ordered"):
+        CityConfig.model_validate(_city(archives=[a22, a21]))
+    with pytest.raises(ValidationError, match="dataset_ref"):
+        CityConfig.model_validate(_city(archives=[_archive("nope", "2021-12-31")]))
+    with pytest.raises(ValidationError, match="identifiers"):
+        CityConfig.model_validate(
+            _city(archives=[_archive("data.example.gov/aaaa-2021", "2021-12-31", id_field="a b")])
+        )
+
+
+def test_segments_pick_archives_that_can_hold_the_window() -> None:
+    c = CityConfig.model_validate(
+        _city(
+            id_field="report",
+            archives=[
+                _archive("data.example.gov/aaaa-2021", "2021-12-31", id_field="report_no"),
+                _archive("data.example.gov/aaaa-2022", "2022-12-31"),
+            ],
+        )
+    )
+    import datetime as dt
+
+    def refs(day: dt.date) -> list[tuple[str, str | None]]:
+        return [(s.dataset_ref, s.id_field) for s in c.segments(day)]
+
+    current = ("data.example.gov/abcd-1234", "report")
+    assert refs(dt.date(2023, 1, 1)) == [current]
+    assert refs(dt.date(2022, 6, 1)) == [("data.example.gov/aaaa-2022", "report"), current]
+    assert refs(dt.date(2021, 7, 1)) == [
+        ("data.example.gov/aaaa-2021", "report_no"),
+        ("data.example.gov/aaaa-2022", "report"),
+        current,
+    ]
+
+
+def test_split_ref() -> None:
+    from gta6fx.config.registry import split_ref
+
+    assert split_ref("carto", "phl.carto.com/incidents") == ("phl.carto.com", "incidents")
+    with pytest.raises(ValueError, match="cannot split"):
+        split_ref("arcgis", "https://g.example.gov/x/FeatureServer/0")

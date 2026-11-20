@@ -10,7 +10,14 @@
 # timestamp_kind:
 #   floating - value has no zone and is already the city's local time (Socrata
 #              calendar_date). Values that do carry Z/offset are converted anyway.
-#   utc      - value has no zone but is stored in UTC; converted to local time.
+#   utc      - value has no zone but is stored in UTC (or is a UTC epoch); converted
+#              to local time.
+#   wallclock - value is local wall-clock time even though it carries a zone
+#              suffix or is an epoch (Boston's "+00", Denver/Minneapolis epochs).
+#
+# archives: older datasets with the same date/offense columns (e.g. one per
+# year). Each is queried for windows starting on or before its covers_until.
+# id_field may be overridden per archive when the column was renamed.
 #
 # offense_map rules are tried in order; first match wins. `match` is an exact,
 # case-insensitive comparison; `regex` is a case-insensitive full match.
@@ -67,7 +74,7 @@ cities:
     timezone: America/Los_Angeles
     adapter: socrata
     status: verified
-    dataset_ref: data.sfgov.org/wg3w-h783 # Police Department Incident Reports: 2018 to Present
+    dataset_ref: data.sf.gov/wg3w-h783 # Police Department Incident Reports: 2018 to Present (data.sfgov.org now 301-redirects here)
     date_field: incident_datetime
     timestamp_kind: floating
     offense_field: incident_subcategory # incident_category mixes simple/aggravated assault
@@ -267,9 +274,24 @@ cities:
     lon: -94.5786
     timezone: America/Chicago
     adapter: socrata
-    status: unsupported
+    status: verified
     dataset_ref: data.kcmo.org/f7wj-ckmw # KCPD Crime Data 2026
-    notes: One dataset per calendar year (2026 = f7wj-ckmw); v1 ingests a single dataset per city.
+    date_field: from_date
+    timestamp_kind: floating
+    offense_field: ibrs
+    id_field: report
+    history_start: 2021-01-01
+    offense_map: *nibrs_codes
+    archives:
+      - { dataset_ref: data.kcmo.org/w795-ffu6, covers_until: 2021-12-31, id_field: report_no } # 2021
+      - { dataset_ref: data.kcmo.org/x39y-7d3m, covers_until: 2022-12-31, id_field: report_no } # 2022
+      - { dataset_ref: data.kcmo.org/bfyq-5nh6, covers_until: 2023-12-31, id_field: report } # 2023
+      - { dataset_ref: data.kcmo.org/isbe-v4d8, covers_until: 2024-12-31, id_field: report_no } # 2024
+      - { dataset_ref: data.kcmo.org/dmnp-9ajg, covers_until: 2025-12-31, id_field: report } # 2025
+    notes: >-
+      One dataset per report year with one row per involved person; ingest
+      dedups on (report, offense group). A new dataset appears each January and
+      must be added here (the current one becomes an archive).
 
   - slug: new-orleans
     name: New Orleans
@@ -283,17 +305,276 @@ cities:
     dataset_ref: data.nola.gov/agqi-9adb # Electronic Police Report 2025
     notes: One dataset per calendar year, refreshed irregularly (last 2026-07); v1 ingests a single dataset.
 
-  # ---------------------------------------------------- other portals (Prompt 5)
-  - { slug: denver, name: Denver, state: CO, fips: "08", lat: 39.7392, lon: -104.9903, timezone: America/Denver, adapter: arcgis, status: todo }
-  - { slug: philadelphia, name: Philadelphia, state: PA, fips: "42", lat: 39.9526, lon: -75.1652, timezone: America/New_York, adapter: carto, status: todo }
-  - { slug: baltimore, name: Baltimore, state: MD, fips: "24", lat: 39.2904, lon: -76.6122, timezone: America/New_York, adapter: arcgis, status: todo }
-  - { slug: washington-dc, name: Washington DC, state: DC, fips: "11", lat: 38.9072, lon: -77.0369, timezone: America/New_York, adapter: arcgis, status: todo }
-  - { slug: boston, name: Boston, state: MA, fips: "25", lat: 42.3601, lon: -71.0589, timezone: America/New_York, adapter: ckan, status: todo }
-  - { slug: detroit, name: Detroit, state: MI, fips: "26", lat: 42.3314, lon: -83.0458, timezone: America/Detroit, adapter: arcgis, status: todo }
-  - { slug: louisville, name: Louisville, state: KY, fips: "21", lat: 38.2527, lon: -85.7585, timezone: America/Kentucky/Louisville, adapter: arcgis, status: todo }
-  - { slug: nashville, name: Nashville, state: TN, fips: "47", lat: 36.1627, lon: -86.7816, timezone: America/Chicago, adapter: arcgis, status: todo, notes: "Not on Socrata (data.nashville.gov returned 404 on 2026-11-20)." }
-  - { slug: minneapolis, name: Minneapolis, state: MN, fips: "27", lat: 44.9778, lon: -93.265, timezone: America/Chicago, adapter: arcgis, status: todo }
-  - { slug: phoenix, name: Phoenix, state: AZ, fips: "04", lat: 33.4484, lon: -112.074, timezone: America/Phoenix, adapter: ckan, status: todo }
-  - { slug: memphis, name: Memphis, state: TN, fips: "47", lat: 35.1495, lon: -90.049, timezone: America/Chicago, adapter: arcgis, status: todo, notes: "Not on Socrata (data.memphistn.gov returned 404 on 2026-11-20)." }
-  - { slug: raleigh, name: Raleigh, state: NC, fips: "37", lat: 35.7796, lon: -78.6382, timezone: America/New_York, adapter: arcgis, status: todo }
-  - { slug: tucson, name: Tucson, state: AZ, fips: "04", lat: 32.2226, lon: -110.9747, timezone: America/Phoenix, adapter: arcgis, status: todo }
+  # ------------------------------------------------------------------ ArcGIS
+  - slug: denver
+    name: Denver
+    state: CO
+    fips: "08"
+    lat: 39.7392
+    lon: -104.9903
+    timezone: America/Denver
+    adapter: arcgis
+    status: verified
+    dataset_ref: https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_CRIME_OFFENSES_P/FeatureServer/324
+    date_field: FIRST_OCCURRENCE_DATE
+    timestamp_kind: wallclock
+    offense_field: OFFENSE_CATEGORY_ID
+    id_field: INCIDENT_ID
+    history_start: 2021-01-01
+    offense_map:
+      - { match: murder, group: homicide }
+      - { match: aggravated-assault, group: aggravated_assault }
+      - { match: robbery, group: robbery }
+      - { match: burglary, group: burglary }
+      - { match: larceny, group: larceny_theft }
+      - { match: theft-from-motor-vehicle, group: larceny_theft }
+      - { match: auto-theft, group: motor_vehicle_theft }
+    notes: >-
+      Rolling five-year window (earliest occurrence 2021-01-01 on 2026-11-20);
+      the history rule may start failing once 2021-07 rolls off.
+
+  - slug: minneapolis
+    name: Minneapolis
+    state: MN
+    fips: "27"
+    lat: 44.9778
+    lon: -93.265
+    timezone: America/Chicago
+    adapter: arcgis
+    status: verified
+    dataset_ref: https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/Crime_Data/FeatureServer/0
+    date_field: Occurred_Date
+    timestamp_kind: wallclock
+    offense_field: NIBRS_Code # values carry trailing spaces ("13A "); the mapper trims
+    id_field: Case_Number
+    history_start: 2019-01-01
+    offense_map: *nibrs_codes
+
+  - slug: nashville
+    name: Nashville
+    state: TN
+    fips: "47"
+    lat: 36.1627
+    lon: -86.7816
+    timezone: America/Chicago
+    adapter: arcgis
+    status: verified
+    dataset_ref: https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Metro_Nashville_Police_Department_Incidents_view/FeatureServer/0
+    date_field: Incident_Occurred
+    timestamp_kind: utc
+    offense_field: Offense_NIBRS
+    id_field: Incident_Number
+    history_start: 2019-01-01
+    offense_map: *nibrs_codes
+    notes: One row per victim and offense; ingest dedups on (incident, offense group).
+
+  - slug: detroit
+    name: Detroit
+    state: MI
+    fips: "26"
+    lat: 42.3314
+    lon: -83.0458
+    timezone: America/Detroit
+    adapter: arcgis
+    status: verified
+    dataset_ref: https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/RMS_Crime_Incidents/FeatureServer/0
+    date_field: incident_occurred_at
+    timestamp_kind: utc
+    offense_field: offense_category
+    id_field: crime_id
+    history_start: 2017-01-01
+    offense_map:
+      - { match: HOMICIDE, group: homicide } # JUSTIFIABLE HOMICIDE is a separate category
+      - { match: AGGRAVATED ASSAULT, group: aggravated_assault }
+      - { match: ROBBERY, group: robbery }
+      - { match: BURGLARY, group: burglary }
+      - { match: LARCENY, group: larceny_theft }
+      - { match: STOLEN VEHICLE, group: motor_vehicle_theft }
+
+  - slug: washington-dc
+    name: Washington DC
+    state: DC
+    fips: "11"
+    lat: 38.9072
+    lon: -77.0369
+    timezone: America/New_York
+    adapter: arcgis
+    status: verified
+    dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/41 # 2026
+    date_field: START_DATE
+    timestamp_kind: utc
+    offense_field: OFFENSE
+    id_field: CCN
+    history_start: 2010-01-01
+    offense_map:
+      - { match: HOMICIDE, group: homicide }
+      - { match: ASSAULT W/DANGEROUS WEAPON, group: aggravated_assault }
+      - { match: ROBBERY, group: robbery }
+      - { match: BURGLARY, group: burglary }
+      - { match: THEFT/OTHER, group: larceny_theft }
+      - { match: THEFT F/AUTO, group: larceny_theft }
+      - { match: MOTOR VEHICLE THEFT, group: motor_vehicle_theft }
+    archives: # one layer per report year
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/34, covers_until: 2010-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/35, covers_until: 2011-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/11, covers_until: 2012-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/10, covers_until: 2013-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/40, covers_until: 2014-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/27, covers_until: 2015-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/26, covers_until: 2016-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/38, covers_until: 2017-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/0, covers_until: 2018-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/1, covers_until: 2019-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/2, covers_until: 2020-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/3, covers_until: 2021-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/4, covers_until: 2022-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/5, covers_until: 2023-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/6, covers_until: 2024-12-31 }
+      - { dataset_ref: https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/MPD/FeatureServer/7, covers_until: 2025-12-31 }
+    notes: >-
+      DC publishes one layer per report year (FEEDS/MPD). A new layer appears
+      each January and must be added here (the current one becomes an archive).
+
+  - slug: baltimore
+    name: Baltimore
+    state: MD
+    fips: "24"
+    lat: 39.2904
+    lon: -76.6122
+    timezone: America/New_York
+    adapter: arcgis
+    status: verified
+    dataset_ref: https://services1.arcgis.com/UWYHeuuJISiGmgXx/arcgis/rest/services/NIBRS_GroupA_Crime_Data/FeatureServer/0
+    date_field: CrimeDateTime
+    timestamp_kind: utc
+    offense_field: CrimeCode
+    id_field: CCNumber
+    history_start: 2022-01-01
+    offense_map: *nibrs_codes
+    notes: Expected to fail history (NIBRS dataset starts 2022-01-01).
+
+  - slug: louisville
+    name: Louisville
+    state: KY
+    fips: "21"
+    lat: 38.2527
+    lon: -85.7585
+    timezone: America/Kentucky/Louisville
+    adapter: arcgis
+    status: verified
+    dataset_ref: https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/crime_data_2026/FeatureServer/0
+    date_field: date_occurred
+    timestamp_kind: utc
+    offense_field: nibrs_code
+    id_field: incident_number
+    history_start: 2026-01-01
+    offense_map: *nibrs_codes
+    notes: >-
+      Yearly layers (crime_data_YYYY); only 2026 is configured. Expected to fail
+      freshness (latest occurrence 2026-11-08 on 2026-11-20) and history; add the
+      2021-2025 layers as archives if freshness improves.
+
+  # ------------------------------------------------------------------ Carto
+  - slug: philadelphia
+    name: Philadelphia
+    state: PA
+    fips: "42"
+    lat: 39.9526
+    lon: -75.1652
+    timezone: America/New_York
+    adapter: carto
+    status: verified
+    dataset_ref: phl.carto.com/incidents_part1_part2
+    date_field: dispatch_date # local date; the dataset has no separate occurrence field
+    timestamp_kind: floating
+    offense_field: ucr_general
+    id_field: dc_key
+    history_start: 2006-01-01
+    offense_map:
+      - { match: "100", group: homicide } # Homicide - Criminal
+      - { match: "300", group: robbery }
+      - { match: "400", group: aggravated_assault }
+      - { match: "500", group: burglary }
+      - { match: "600", group: larceny_theft }
+      - { match: "700", group: motor_vehicle_theft }
+    notes: dispatch_date is the incident dispatch date, the closest field to occurrence in this dataset.
+
+  # ------------------------------------------------------------------ CKAN
+  - slug: boston
+    name: Boston
+    state: MA
+    fips: "25"
+    lat: 42.3601
+    lon: -71.0589
+    timezone: America/New_York
+    adapter: ckan
+    status: verified
+    dataset_ref: data.boston.gov/b973d8cb-eeb2-4e7e-99da-c92938efc9c0 # 2023 to present
+    date_field: OCCURRED_ON_DATE # "2023-01-27 22:44:00+00": local time despite the +00
+    timestamp_kind: wallclock
+    offense_field: OFFENSE_CODE
+    id_field: INCIDENT_NUMBER
+    history_start: 2021-01-01
+    offense_map:
+      - { match: "111", group: homicide } # murder, non-negligent manslaughter
+      - { match: "301", group: robbery }
+      - { match: "423", group: aggravated_assault }
+      - { regex: "5[24]0", group: burglary } # residential, commercial
+      - { match: "530", group: larceny_theft } # B&E motor vehicle (UCR: theft from MV)
+      - { regex: "61[1-9]", group: larceny_theft }
+      - { regex: "706|724|727", group: motor_vehicle_theft } # 735/736 recoveries excluded
+    archives:
+      - { dataset_ref: data.boston.gov/f4495ee9-c42c-4019-82c1-d067f07e45d2, covers_until: 2021-12-31 }
+      - { dataset_ref: data.boston.gov/313e56df-6d77-49d2-9c49-ee411f10cf58, covers_until: 2022-12-31 }
+    notes: Yearly resources before 2023 share the 2023-to-present columns.
+
+  # ------------------------------------------------------- not usable in v1
+  - slug: raleigh
+    name: Raleigh
+    state: NC
+    fips: "37"
+    lat: 35.7796
+    lon: -78.6382
+    timezone: America/New_York
+    adapter: arcgis
+    status: unsupported
+    dataset_ref: https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Police_Incidents/FeatureServer/0
+    notes: Raleigh Police Incidents (NIBRS) has only a reported date, no occurrence date (PRD §4.3 rule 1).
+
+  - slug: phoenix
+    name: Phoenix
+    state: AZ
+    fips: "04"
+    lat: 33.4484
+    lon: -112.074
+    timezone: America/Phoenix
+    adapter: ckan
+    status: unsupported
+    dataset_ref: www.phoenixopendata.com/0ce3411a-2fc6-4302-a33f-167f68608a20
+    notes: CKAN "CRIME DATA" resource was last updated 2026-02-02; fails the weekly-update rule.
+
+  - slug: memphis
+    name: Memphis
+    state: TN
+    fips: "47"
+    lat: 35.1495
+    lon: -90.049
+    timezone: America/Chicago
+    adapter: arcgis
+    status: todo
+    notes: >-
+      data.memphistn.gov (Socrata) returns 404 and no current official
+      incident layer was found on ArcGIS Online on 2026-11-20.
+
+  - slug: tucson
+    name: Tucson
+    state: AZ
+    fips: "04"
+    lat: 32.2226
+    lon: -110.9747
+    timezone: America/Phoenix
+    adapter: arcgis
+    status: unsupported
+    notes: >-
+      Yearly TPDOpenData_ReportedCrimes_YYYY layers; none for 2025 or 2026 was
+      found on 2026-11-20, so the freshness rule cannot pass.

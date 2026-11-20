@@ -150,3 +150,13 @@ def test_per_host_concurrency_is_limited_to_two() -> None:
         for t in threads:
             t.join()
     assert state["peak"] == 2
+
+
+@respx.mock
+def test_retry_if_marks_extra_responses_transient() -> None:
+    route = respx.get(URL).mock(
+        side_effect=[httpx.Response(400, text="query_wait_timeout"), httpx.Response(200, json=[])]
+    )
+    with client(Sleeps()) as c:
+        assert c.get_json(URL, retry_if=lambda r: b"timeout" in r.content) == []
+    assert route.call_count == 2

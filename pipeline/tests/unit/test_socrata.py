@@ -184,7 +184,17 @@ def test_parse_local_date(value: str, kind: str, expected: dt.date | None) -> No
 
 def test_parse_local_date_non_string() -> None:
     assert parse_local_date(None, CHI, "floating") is None
-    assert parse_local_date(20261119, CHI, "floating") is None
+    assert parse_local_date(True, CHI, "floating") is None
+    assert parse_local_date([2026, 11, 19], CHI, "floating") is None
+
+
+def test_parse_local_date_epoch_millis() -> None:
+    ms = int(dt.datetime(2026, 11, 19, 5, 30, tzinfo=dt.UTC).timestamp() * 1000)
+    assert parse_local_date(ms, CHI, "utc") == D(2026, 11, 18)  # 23:30 CST
+    assert parse_local_date(ms, CHI, "floating") == D(2026, 11, 18)  # epochs are instants
+    assert parse_local_date(ms, CHI, "wallclock") == D(2026, 11, 19)
+    assert parse_local_date(float(ms), CHI, "utc") == D(2026, 11, 18)
+    assert parse_local_date(10**20, CHI, "utc") is None  # out of range
 
 
 @respx.mock
@@ -262,7 +272,9 @@ def test_rejects_non_socrata_city() -> None:
     with pytest.raises(AdapterError, match="arcgis"):
         list(
             adapter().fetch(
-                test_city(adapter="arcgis", dataset_ref="https://x"), D(2026, 1, 1), D(2026, 1, 1)
+                test_city(adapter="arcgis", dataset_ref="https://g.example.gov/x/FeatureServer/0"),
+                D(2026, 1, 1),
+                D(2026, 1, 1),
             )
         )
 

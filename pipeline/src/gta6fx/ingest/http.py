@@ -142,7 +142,10 @@ class HttpClient:
         *,
         params: Mapping[str, str | int] | None = None,
         headers: Mapping[str, str] | None = None,
+        retry_if: Callable[[httpx.Response], bool] | None = None,
     ) -> httpx.Response:
+        """GET with retries. ``retry_if`` marks extra responses as transient (e.g. a
+        portal that reports query timeouts as HTTP 400)."""
         host = urlsplit(url).netloc
         safe_url = _strip_query(url)
         last_status: int | None = None
@@ -159,7 +162,8 @@ class HttpClient:
                     if response.status_code < 400:
                         return response
                     last_status = response.status_code
-                    if last_status not in RETRYABLE_STATUS:
+                    transient = retry_if is not None and retry_if(response)
+                    if last_status not in RETRYABLE_STATUS and not transient:
                         raise HttpStatusError(
                             f"HTTP {last_status} from {safe_url}", url=safe_url, status=last_status
                         )
@@ -174,8 +178,9 @@ class HttpClient:
         *,
         params: Mapping[str, str | int] | None = None,
         headers: Mapping[str, str] | None = None,
+        retry_if: Callable[[httpx.Response], bool] | None = None,
     ) -> Any:
-        response = self.get(url, params=params, headers=headers)
+        response = self.get(url, params=params, headers=headers, retry_if=retry_if)
         try:
             return response.json()
         except ValueError as exc:

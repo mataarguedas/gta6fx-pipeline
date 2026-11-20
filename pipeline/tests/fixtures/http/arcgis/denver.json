@@ -1,0 +1,64 @@
+{
+  "_recorded": "2026-11-20",
+  "layer_url": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_CRIME_OFFENSES_P/FeatureServer/324",
+  "layer": {
+    "objectIdField": "OBJECTID",
+    "maxRecordCount": 2000
+  },
+  "params": {
+    "where": "FIRST_OCCURRENCE_DATE >= TIMESTAMP '2026-11-01 00:00:00' AND FIRST_OCCURRENCE_DATE < TIMESTAMP '2026-11-02 00:00:00'",
+    "outFields": "INCIDENT_ID,FIRST_OCCURRENCE_DATE,OFFENSE_CATEGORY_ID",
+    "returnGeometry": "false",
+    "orderByFields": "OBJECTID",
+    "resultOffset": "0",
+    "resultRecordCount": "6",
+    "f": "json"
+  },
+  "body": {
+    "features": [
+      {
+        "attributes": {
+          "INCIDENT_ID": "DP2026610371",
+          "FIRST_OCCURRENCE_DATE": 1793492400000,
+          "OFFENSE_CATEGORY_ID": "public-disorder"
+        }
+      },
+      {
+        "attributes": {
+          "INCIDENT_ID": "DP2026611272",
+          "FIRST_OCCURRENCE_DATE": 1793491200000,
+          "OFFENSE_CATEGORY_ID": "public-disorder"
+        }
+      },
+      {
+        "attributes": {
+          "INCIDENT_ID": "DP2026611703",
+          "FIRST_OCCURRENCE_DATE": 1793502000000,
+          "OFFENSE_CATEGORY_ID": "public-disorder"
+        }
+      },
+      {
+        "attributes": {
+          "INCIDENT_ID": "DP2026610524",
+          "FIRST_OCCURRENCE_DATE": 1793492340000,
+          "OFFENSE_CATEGORY_ID": "public-disorder"
+        }
+      },
+      {
+        "attributes": {
+          "INCIDENT_ID": "DP2026611998",
+          "FIRST_OCCURRENCE_DATE": 1793530800000,
+          "OFFENSE_CATEGORY_ID": "public-disorder"
+        }
+      },
+      {
+        "attributes": {
+          "INCIDENT_ID": "DP2026611996",
+          "FIRST_OCCURRENCE_DATE": 1793537100000,
+          "OFFENSE_CATEGORY_ID": "public-disorder"
+        }
+      }
+    ],
+    "exceededTransferLimit": false
+  }
+}

@@ -1,6 +1,6 @@
 {
   "_recorded": "2026-11-20",
-  "url": "https://data.sfgov.org/resource/wg3w-h783.json",
+  "url": "https://data.sf.gov/resource/wg3w-h783.json",
   "params": {
     "$select": "incident_id,incident_datetime,incident_subcategory",
     "$where": "incident_datetime >= '2026-11-01' AND incident_datetime < '2026-11-02'",
