@@ -36,10 +36,10 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   │   ├── transform/         # mapping.py (offense map), aggregation, sanity.py (FBI check), calendar.py (features, pre/post split, app status), granularity.py, did_panel.py (Model C panel from repos)
 │   │   ├── models/            # common.py, its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
 │   │   ├── summarize/         # units.py (SummaryUnit from results), openai_client.py, prompts.py (PROMPT_VERSION), validator.py (grounding), templates.py (fallbacks), service.py (cache + budget), config.py
-│   │   ├── publish/           # bundle builder, atomic publish, revalidate webhook
+│   │   ├── publish/           # bundle.py (ResultsBundle + series + manifest from ResultsRepo), atomic.py (runs/{run_id} + latest symlink swap, keep 7), revalidate.py (ISR webhook, healthcheck pings)
 │   │   ├── analyze.py         # game-agnostic analysis: A/B/C, placebos, pooling, verdicts -> ResultsRepo
 │   │   ├── publish_text.py    # neutral plain-text/Markdown formatting of estimates (CLI, findings reports)
-│   │   └── orchestrate.py     # nightly run graph
+│   │   └── orchestrate.py     # nightly run graph (run_nightly with injected deps; live_deps wires the real ones)
 │   ├── scripts/               # demo_bsts.py (Model A on one synthetic series)
 │   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/ (generators.py: seeded NB counts with known effects; runners.py: parallel sims, multi-city + placebo runners; panel.py: city x week DiD panels)
 ├── apps/web/                  # Next.js App Router + TS + Tailwind v4
@@ -80,7 +80,9 @@ uv run gta6fx analyze --game GTAV --report docs/gtav-findings.md   # Models A/B/
 uv run gta6fx summarize --game GTAV --run-id <RUN_ID>   # summaries for a run (OpenAI if key+model set; cached; budget-capped)
 uv run gta6fx summarize --game GTAV --no-ai              # deterministic templates only, no OpenAI calls
 uv run gta6fx --help                      # CLI
-uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI
+uv run gta6fx run nightly                 # LIVE: ingest -> models -> summaries -> atomic publish -> revalidate
+uv run gta6fx run nightly --dry-run --skip-ingest   # writes the tree to PUBLISH_DIR (default ./publish); no OpenAI/revalidate/healthcheck
+python -m http.server -d publish 8000     # serve the published tree locally (http://localhost:8000/latest/bundle.json)
 uv run gta6fx contracts export            # regenerate JSON Schema + TS/Zod types (needs apps/web installed)
 uv run gta6fx contracts export --check    # CI: fail if schema/TS/Zod are out of sync
 uv run python contracts/scripts/build_fixtures.py  # rebuild canonical fixtures (seeded, synthetic)
@@ -161,6 +163,7 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 | `DATA_BASE_URL` | web | e.g. `https://data.<domain>/v1/latest` |
 | `DATA_SOURCE` (`remote`\|`fixture`), `FIXTURE_STATE` | web | Local dev / tests / previews |
 | `HEALTHCHECK_URL` | pipeline (optional) | Run-completion ping |
+| `GIT_SHA` | pipeline (optional) | Commit recorded in `model_runs` and `manifest.json` (set by the deploy; default `unknown`) |
 | `REPO_URL` | pipeline | Contact URL in the HTTP `User-Agent` (placeholder `https://example.invalid/gta6-effect-tracker` until the public repo exists) |
 | `TEST_DATABASE_URL` | tests only (optional) | Postgres used by `pytest -m integration` to create throwaway DBs (falls back to `DATABASE_URL`, then the local compose DB) |
 

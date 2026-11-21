@@ -45,3 +45,24 @@ SOURCES: dict[str, Source] = {
 def sources_for(ids: list[str]) -> list[Source]:
     """Sources in the order given; unknown ids raise ``KeyError``."""
     return [SOURCES[i] for i in ids]
+
+
+GOOGLE_TRENDS = Source(
+    name="Google Trends",
+    url="https://trends.google.com/trends/?geo=US",
+    attribution=(
+        "Search interest by US state from Google Trends (trends.google.com), on Google's "
+        "relative 0-100 scale. Used as the exposure index (PRD §4.5)."
+    ),
+)
+
+CITY_PORTALS = Source(
+    name="City open-data portals",
+    url="https://www.opendatanetwork.com/",
+    attribution=(
+        "Police incident data from each included city's open-data portal, aggregated to "
+        "daily counts by offense group. Per-city sources are listed below."
+    ),
+)
+
+SOURCES.update({"google_trends": GOOGLE_TRENDS, "city_portals": CITY_PORTALS})

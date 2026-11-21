@@ -346,7 +346,7 @@ Done when: tests green; a manual run with a real key on the GTA V results produc
 
 ---
 
-## Prompt 16 — Orchestrator, bundle publishing, revalidation webhook
+## Prompt 16 — Orchestrator, bundle publishing, revalidation webhook — ✅ DONE (2026-11-21; CLI dry run against local Postgres pending Docker)
 
 ```
 Read CLAUDE.md §2, §4 and PRD.md §8 (diagram), §8.2, §9.

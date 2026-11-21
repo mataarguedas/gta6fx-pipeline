@@ -708,6 +708,85 @@ def summarize_cmd(
     typer.echo(f"outcomes: {outcomes}; cost this run ${service.spent_usd:.6f}")
 
 
+run_app = typer.Typer(help="Scheduled runs.", no_args_is_help=True)
+app.add_typer(run_app, name="run")
+
+#: Local default when PUBLISH_DIR is unset (gitignored).
+LOCAL_PUBLISH_DIR = Path("publish")
+
+
+@run_app.command("nightly")
+def run_nightly_cmd(
+    dry_run: Annotated[
+        bool,
+        typer.Option(
+            "--dry-run", help="Write the tree locally; no OpenAI, revalidate, or healthcheck."
+        ),
+    ] = False,
+    skip_ingest: Annotated[
+        bool, typer.Option("--skip-ingest", help="Use the data already in the database.")
+    ] = False,
+    no_ai: Annotated[bool, typer.Option("--no-ai", help="Template summaries only.")] = False,
+    game: Annotated[
+        list[str] | None, typer.Option("--game", help="Only these games (repeatable).")
+    ] = None,
+    publish_dir: Annotated[
+        Path | None,
+        typer.Option("--publish-dir", help="Overrides PUBLISH_DIR (default ./publish)."),
+    ] = None,
+    today: Annotated[
+        str | None,
+        typer.Option("--today", help="Treat this date as today, 09:00 UTC (backfills, demos)."),
+    ] = None,
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """Nightly run: ingest -> models -> summaries -> atomic publish -> revalidate (PRD §8)."""
+    import datetime as dt
+    import os
+
+    from gta6fx.config.games import GAMES
+    from gta6fx.config.settings import Settings
+    from gta6fx.db.postgres import make_engine, postgres_repos
+    from gta6fx.orchestrate import NightlyOptions, live_deps, run_nightly
+
+    games = tuple(g.upper() for g in (game or ["GTA6", "GTAV"]))
+    unknown = [g for g in games if g not in GAMES]
+    if unknown:
+        typer.echo(f"error: unknown game(s) {', '.join(unknown)} (use GTA6 or GTAV)", err=True)
+        raise typer.Exit(2)
+    settings = Settings()
+    out_dir = publish_dir or settings.publish_dir or LOCAL_PUBLISH_DIR
+    try:
+        engine = make_engine(_db_url(database_url))
+        repos = postgres_repos(engine)
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    try:
+        deps = live_deps(
+            settings, repos, publish_dir=out_dir, git_sha=os.environ.get("GIT_SHA", "unknown")
+        )
+        if today:
+            fixed = dt.datetime.combine(dt.date.fromisoformat(today), dt.time(9), dt.UTC)
+            deps.clock = lambda: fixed
+        opts = NightlyOptions(dry_run=dry_run, skip_ingest=skip_ingest, no_ai=no_ai, games=games)
+        try:
+            result = run_nightly(deps, opts)
+        except Exception as exc:  # the run row itself could not be written
+            raise _db_fail(exc) from exc
+    finally:
+        engine.dispose()
+    for step in result.steps:
+        typer.echo(f"  {step.name:20} {step.seconds:7.1f}s  {step.detail}")
+    if not result.ok:
+        typer.echo(f"run {result.run_id} FAILED: {result.error}", err=True)
+        typer.echo("latest still points at the previous good run", err=True)
+        raise typer.Exit(1)
+    statuses = ", ".join(f"{g} {s.value}" for g, s in result.statuses.items())
+    typer.echo(f"run {result.run_id} succeeded ({statuses}); published {result.published}")
+    if result.revalidated is False:
+        typer.echo("warning: revalidate webhook failed (site will refresh on its ISR timer)")
+
+
 def _version_callback(value: bool) -> None:
     if value:
         typer.echo(f"gta6fx {__version__}")
