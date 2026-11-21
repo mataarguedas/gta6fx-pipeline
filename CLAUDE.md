@@ -44,8 +44,8 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/ (generators.py: seeded NB counts with known effects; runners.py: parallel sims, multi-city + placebo runners; panel.py: city x week DiD panels)
 ├── apps/web/                  # Next.js App Router + TS + Tailwind v4
 │   ├── app/                   # routes: /, /city/[slug], /gta-v, /methodology, /about, /api/revalidate
-│   ├── components/            # design-system/ (tokens-based primitives), charts/, map/, sections/
-│   ├── lib/                   # data loading, generated types + zod, formatting, copy guardrails
+│   ├── components/            # design-system/ (GlobalNav, LocalNav, pills, PriceCapsule, FeatureTile, CarbonPanel, PaleCard, NewMarker, VerdictBadge, MethodsAgreementBadge), charts/, map/, sections/ (SiteFooter, ...)
+│   ├── lib/                   # data.ts ('use cache' + cacheTag "bundle"; remote|fixture), format.ts, copy.ts (banned terms), revalidate.ts, site.ts, generated/ (types + zod)
 │   ├── scripts/               # gen-contracts.mjs (JSON Schema → lib/generated/{types,zod}.ts)
 │   └── tests/                 # vitest unit/component, playwright e2e
 ├── infra/                     # docker-compose.yml, Caddyfile, systemd/, scripts/
@@ -116,6 +116,8 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 ### TypeScript / Web
 - Next.js App Router, React Server Components by default. Client components only for interactivity (map tooltips, sorting, toggles).
 - Tailwind v4 `@theme` built from DESIGN.md tokens. **No raw hex values in components.** Use tokens only.
+  Tokens live in `app/globals.css` only. `--spacing` is 1px, so spacing utilities read in pixels (`p-16` = 16px). Radii/shadows/text use DESIGN.md names (`rounded-cards`, `shadow-subtle`, `text-display`).
+- Cache Components is on (`next.config.ts`): published data is read with `'use cache'` + `cacheLife` + `cacheTag("bundle")` in `lib/data.ts`, not `fetch(..., { next })`. `revalidateTag` takes two args (`"bundle", "max"`). Dynamic routes have no `dynamicParams`; `/city/[slug]` uses `ensureStatic = "navigation"` + `instant = false` so unknown slugs return a real 404. Read `apps/web/node_modules/next/dist/docs/` before using a Next API (see apps/web/AGENTS.md).
 - Charts: visx. Map: d3-geo `geoAlbersUsa` + `us-atlas` states TopoJSON rendered as SVG.
 - Types and Zod schemas are **generated** from `contracts/schema`. Never hand-edit `lib/generated/*`.
 - Number formatting lives in `lib/format.ts` (signed percent with a true minus sign "−", 1 decimal, intervals "−3.8% to +1.5%").
@@ -127,7 +129,7 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 - Radii: 28px cards/media/tiles, 20px local nav, pills 9999px/170px, inputs 980px. **No shadows** except 1px keylines.
 - Apple Blue `#0071e3` filled pills only for primary CTAs. Electric Link `#2997ff` for links on dark.
 - Data colors: decrease = Electric Link `#2997ff`, no change = Ash `#86868b`, increase = Optical Yellow `#ffd500`. Launch marker = Optical Yellow 1px. Exposure choropleth = Steel → Porcelain ramp. Never rely on color alone.
-- Copper New `#b64400` only for small "Updated"/"New" text labels.
+- Copper New `#b64400` only for small "Updated"/"New" text labels; on dark surfaces use `copper-new-on-dark` (`#d9620f`), because `#b64400` on black is 3.8:1, below WCAG AA.
 - Hero order on `/`: **US map → headline number → panels.**
 
 ## 5. Testing rules
@@ -162,9 +164,10 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 | `REVALIDATE_URL`, `REVALIDATE_SECRET` | pipeline + web | On-demand ISR |
 | `DATA_BASE_URL` | web | e.g. `https://data.<domain>/v1/latest` |
 | `DATA_SOURCE` (`remote`\|`fixture`), `FIXTURE_STATE` | web | Local dev / tests / previews |
+| `FIXTURE_DIR` | web (optional) | Fixture folder for `DATA_SOURCE=fixture` (default `../../contracts/fixtures`, relative to apps/web) |
 | `HEALTHCHECK_URL` | pipeline (optional) | Run-completion ping |
 | `GIT_SHA` | pipeline (optional) | Commit recorded in `model_runs` and `manifest.json` (set by the deploy; default `unknown`) |
-| `REPO_URL` | pipeline | Contact URL in the HTTP `User-Agent` (placeholder `https://example.invalid/gta6-effect-tracker` until the public repo exists) |
+| `REPO_URL` | pipeline + web | Contact URL in the HTTP `User-Agent` (placeholder `https://example.invalid/gta6-effect-tracker` until the public repo exists) |
 | `TEST_DATABASE_URL` | tests only (optional) | Postgres used by `pytest -m integration` to create throwaway DBs (falls back to `DATABASE_URL`, then the local compose DB) |
 
 ## 8. Working style

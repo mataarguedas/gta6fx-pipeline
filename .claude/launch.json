@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-fixture-estimating",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["-C", "apps/web", "dev", "-p", "3200"],
+      "env": { "DATA_SOURCE": "fixture", "FIXTURE_STATE": "estimating" },
+      "port": 3200
+    }
+  ]
+}

@@ -1,10 +1,21 @@
 @import "tailwindcss";
 
 /*
- * Minimal DESIGN.md tokens for the scaffold. The full token set (type scale,
- * spacing, radii, keylines) is built in Prompt 17.
+ * Design tokens from DESIGN.md ("Quick Start"). This file is the only place raw
+ * color values may appear; components use the generated utilities (bg-carbon,
+ * text-ash, rounded-cards, shadow-subtle, text-display, ...). See tests/unit/no-raw-hex.
+ *
+ * Deviations, each for a stated reason:
+ * - Fonts: Inter for both the "text" and "display" roles (SF Pro is not licensed for web).
+ * - Spacing: --spacing is 1px, so every spacing utility reads in pixels (p-16 = 16px,
+ *   gap-24 = 24px), matching DESIGN.md's px-named spacing scale.
+ * - copper-new-on-dark: Copper New #b64400 is 3.8:1 on black, below WCAG AA (PRD §7.3).
+ *   Small "Updated" markers on dark surfaces use this lighter copper (5.7:1).
+ * - capsule: the Dark Pricing Capsule fill, rgba(66,66,69,0.72), as a named token.
+ * - Data colors are aliases of palette colors so charts and badges share one meaning.
  */
 @theme {
+  /* Colors */
   --color-obsidian: #000000;
   --color-graphite: #0e0e0e;
   --color-carbon: #1d1d1f;
@@ -17,18 +28,126 @@
   --color-electric-link: #2997ff;
   --color-cobalt-link: #0066cc;
   --color-copper-new: #b64400;
+  --color-copper-new-on-dark: #d9620f;
   --color-optical-yellow: #ffd500;
+  --color-capsule: rgb(66 66 69 / 0.72);
+  --color-keyline: rgb(40 40 40);
+  --color-utility-glyph: #cccccc;
 
+  /* Data colors (CLAUDE.md §4 Design) */
+  --color-data-decrease: var(--color-electric-link);
+  --color-data-no-change: var(--color-ash);
+  --color-data-increase: var(--color-optical-yellow);
+  --color-data-launch: var(--color-optical-yellow);
+
+  /* Typography: families */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-text: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --text-hero-product-name: 32px;
-  --text-hero-product-name--line-height: 1.13;
-  --text-hero-product-name--letter-spacing: 0.128px;
+  /* Typography: scale (size, line height, tracking, weight) */
+  --text-utility-nav: 12px;
+  --text-utility-nav--line-height: 1.33;
+  --text-utility-nav--letter-spacing: -0.12px;
+  --text-utility-nav--font-weight: 400;
   --text-body: 14px;
   --text-body--line-height: 1.29;
   --text-body--letter-spacing: -0.224px;
+  --text-body--font-weight: 400;
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 1.29;
+  --text-body-strong--letter-spacing: -0.224px;
+  --text-body-strong--font-weight: 600;
+  --text-section-nav: 17px;
+  --text-section-nav--line-height: 1.47;
+  --text-section-nav--letter-spacing: -0.374px;
+  --text-section-nav--font-weight: 500;
+  --text-product-label: 19px;
+  --text-product-label--line-height: 1.21;
+  --text-product-label--letter-spacing: 0.228px;
+  --text-product-label--font-weight: 600;
+  --text-feature-stat: 28px;
+  --text-feature-stat--line-height: 1;
+  --text-feature-stat--letter-spacing: 0.196px;
+  --text-feature-stat--font-weight: 600;
+  --text-hero-product-name: 32px;
+  --text-hero-product-name--line-height: 1.13;
+  --text-hero-product-name--letter-spacing: 0.128px;
+  --text-hero-product-name--font-weight: 600;
+  --text-section-title: 40px;
+  --text-section-title--line-height: 1.1;
+  --text-section-title--letter-spacing: -0.12px;
+  --text-section-title--font-weight: 600;
+  --text-display: 80px;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -1.2px;
+  --text-display--font-weight: 600;
+  --text-display-xl: 96px;
+  --text-display-xl--line-height: 1.04;
+  --text-display-xl--letter-spacing: -1.44px;
+  --text-display-xl--font-weight: 600;
+
+  /* Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Spacing: 1 unit = 1px (DESIGN.md scale: 4 6 7 8 10 12 14 16 20 24 28 32 48 90 144 210) */
+  --spacing: 1px;
+
+  /* Layout */
+  --section-gap: 24px;
+  --card-padding: 16px;
+  --element-gap: 4px;
+
+  /* Radii (named, DESIGN.md "Border Radius") */
+  --radius-cards: 28px;
+  --radius-links: 10px;
+  --radius-pills: 9999px;
+  --radius-images: 28px;
+  --radius-inputs: 980px;
+  --radius-buttons: 170px;
+  --radius-navigation: 20px;
+  --radius-compact-buttons: 36px;
+
+  /* Shadows: 1px keylines only, never drop shadows */
+  --shadow-subtle: rgb(40, 40, 40) 0px 0px 0px 1px;
+  --shadow-subtle-2: rgb(110, 110, 115) 0px 0px 0px 1px;
+
+  /* Breakpoint for the 96px display treatment (PRD §7.2) */
+  --breakpoint-xl2: 1440px;
 }
 
-body {
-  font-family: var(--font-sans);
+/* The only gradient DESIGN.md allows: Carbon fading to Obsidian. */
+@utility bg-carbon-band {
+  background-color: var(--color-obsidian);
+  background-image: linear-gradient(var(--color-carbon), var(--color-obsidian) 288px);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-text);
+    background-color: var(--color-obsidian);
+    color: var(--color-porcelain);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-apple-blue);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

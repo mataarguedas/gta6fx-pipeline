@@ -372,7 +372,7 @@ Done when: `uv run gta6fx run nightly --dry-run` works locally and the published
 
 ---
 
-## Prompt 17 — Web foundation: design tokens, primitives, layout, data layer
+## Prompt 17 — Web foundation: design tokens, primitives, layout, data layer — ✅ DONE (2026-11-21)
 
 ```
 Read CLAUDE.md §4 (TypeScript/Web, Design), DESIGN.md (all), PRD.md §7.1, §7.3, §8.4.
