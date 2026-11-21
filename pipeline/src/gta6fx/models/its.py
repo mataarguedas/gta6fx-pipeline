@@ -34,9 +34,17 @@ from pydantic import BaseModel, ConfigDict, Field
 from scipy import stats
 from statsmodels.discrete.discrete_model import NegativeBinomial
 
+from gta6fx.models.common import Granularity, independent_columns, infer_granularity
 from gta6fx.transform.calendar import drop_constant_columns
 
-Granularity = Literal["daily", "weekly"]
+__all__ = [
+    "ItsConfig",
+    "ItsResult",
+    "design",
+    "fit_its",
+    "independent_columns",
+    "infer_granularity",
+]
 
 
 class ItsConfig(BaseModel):
@@ -81,37 +89,11 @@ class ItsResult(BaseModel):
     cov_type: str | None = None
 
 
-def infer_granularity(index: pd.DatetimeIndex) -> Granularity:
-    if len(index) < 2:
-        raise ValueError("need at least two observations")
-    step = pd.Series(index).diff().dropna().dt.days
-    if (step == 1).all():
-        return "daily"
-    if (step % 7 == 0).all() and (index.day_of_week == 0).all():
-        return "weekly"
-    raise ValueError("index must be consecutive days or Monday weeks")
-
-
 def _pct(x: float) -> float:
     return 100.0 * math.expm1(min(x, 700.0))
 
 
 PROTECTED = ("const", "trend", "post", "slope")
-
-
-def independent_columns(x: pd.DataFrame, protect: tuple[str, ...] = PROTECTED) -> pd.DataFrame:
-    """Greedily keep columns that add rank, protected columns first."""
-    order = [c for c in protect if c in x.columns] + [c for c in x.columns if c not in protect]
-    kept: list[str] = []
-    rank = 0
-    for c in order:
-        trial = np.linalg.matrix_rank(x[[*kept, c]].to_numpy(dtype=float))
-        if trial > rank:
-            kept.append(c)
-            rank = trial
-        elif c in protect:
-            raise ValueError(f"design term {c!r} is collinear with the others")
-    return x[[c for c in x.columns if c in kept]]
 
 
 def design(
@@ -136,7 +118,7 @@ def design(
         slope=np.where(post > 0, days_from_launch / 7.0, 0.0),
     )
     x.insert(0, "const", 1.0)
-    return y, independent_columns(x), int((~ok).sum())
+    return y, independent_columns(x, PROTECTED), int((~ok).sum())
 
 
 def _alpha_mle(y: np.ndarray, x: np.ndarray, max_iter: int) -> float | None:

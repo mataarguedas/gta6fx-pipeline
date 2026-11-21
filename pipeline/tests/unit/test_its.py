@@ -271,6 +271,6 @@ def test_independent_columns_keeps_protected_terms() -> None:
     x = pd.DataFrame(
         {"const": 1.0, "a": [1.0, 2, 3, 4], "b": [2.0, 4, 6, 8], "post": [0.0, 0, 1, 1]}
     )
-    assert list(independent_columns(x).columns) == ["const", "a", "post"]
+    assert list(independent_columns(x, ("const", "post")).columns) == ["const", "a", "post"]
     with pytest.raises(ValueError, match="collinear"):
         independent_columns(x.assign(slope=x["post"] * 2), ("const", "post", "slope"))

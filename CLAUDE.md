@@ -34,11 +34,12 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
 │   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py, archive.py (raw Parquet), city_ingest.py; rtci.py, fbi.py, census.py, national.py, trends.py
 │   │   ├── transform/         # mapping.py (offense map), aggregation, sanity.py (FBI check), calendar.py (features, pre/post split, app status), granularity.py
-│   │   ├── models/            # its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
+│   │   ├── models/            # common.py, its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
 │   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
 │   │   ├── publish/           # bundle builder, atomic publish, revalidate webhook
 │   │   └── orchestrate.py     # nightly run graph
-│   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/generators.py (seeded NB counts with known effects)
+│   ├── scripts/               # demo_bsts.py (Model A on one synthetic series)
+│   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/ (generators.py: seeded NB counts with known effects; runners.py: parallel sims, multi-city + placebo runners)
 ├── apps/web/                  # Next.js App Router + TS + Tailwind v4
 │   ├── app/                   # routes: /, /city/[slug], /gta-v, /methodology, /about, /api/revalidate
 │   ├── components/            # design-system/ (tokens-based primitives), charts/, map/, sections/
@@ -70,7 +71,8 @@ uv run gta6fx ingest national --fbi      # LIVE: + FBI CDE annual counts (FBI_AP
 uv run gta6fx ingest census --refresh    # LIVE: rebuild config/population.csv from Census PEP
 uv run gta6fx ingest trends              # LIVE: Google Trends by state, pre/post windows (6-day cache, <=10 requests)
 uv run gta6fx ingest trends --from-csv geoMap.csv --game GTAV --window post  # manual import (docs/trends-manual-import.md)
-uv run pytest -m slow                     # full-size statistical simulations
+uv run pytest -m slow                     # full-size statistical simulations (~11 min; BSTS + placebos use all cores)
+uv run python pipeline/scripts/demo_bsts.py --effect -0.10   # Model A demo on a synthetic series
 uv run gta6fx --help                      # CLI
 uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI
 uv run gta6fx contracts export            # regenerate JSON Schema + TS/Zod types (needs apps/web installed)

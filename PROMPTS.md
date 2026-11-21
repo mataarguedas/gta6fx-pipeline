@@ -229,7 +229,7 @@ Done when: tests green and fast suite runtime < 60s.
 
 ---
 
-## Prompt 11 — Model A: BSTS counterfactual (headline model)
+## Prompt 11 — Model A: BSTS counterfactual (headline model) — ✅ DONE (2026-11-20)
 
 ```
 Read CLAUDE.md §4–§5 and PRD.md §5.2.
@@ -253,7 +253,7 @@ Done when: tests green; a short notebook-free script `scripts/demo_bsts.py` prin
 
 ---
 
-## Prompt 12 — Placebos, pooling, multiple comparisons, verdicts, methods agreement
+## Prompt 12 — Placebos, pooling, multiple comparisons, verdicts, methods agreement — ✅ DONE (2026-11-21)
 
 ```
 Read CLAUDE.md §4–§5 and PRD.md §5.5, §5.6, §5.7.
