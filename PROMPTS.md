@@ -277,7 +277,7 @@ Done when: tests green; Effect objects validate against the contract.
 
 ---
 
-## Prompt 13 — Model C: dose-response DiD and event study
+## Prompt 13 — Model C: dose-response DiD and event study — ✅ DONE (2026-11-21)
 
 ```
 Read CLAUDE.md §4–§5 and PRD.md §5.4, §4.5.
