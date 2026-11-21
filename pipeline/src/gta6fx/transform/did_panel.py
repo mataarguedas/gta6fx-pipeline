@@ -29,11 +29,17 @@ def load_did_panel(
     granularity: PanelGranularity = "weekly",
     *,
     exclude: frozenset[str] = frozenset(),
+    only: frozenset[str] | None = None,
 ) -> Panel:
     """Panel for one offense group over ``start..end`` (pass the lag-buffer-trimmed end).
 
-    ``exclude`` drops cities by slug (for example stale ones, PRD §7.4)."""
-    cities = [c for c in repos.cities.list(included_only=True) if c.slug not in exclude]
+    ``exclude`` drops cities by slug (for example stale ones, PRD §7.4); ``only`` keeps
+    just these slugs (for example the GTA V-eligible cities)."""
+    cities = [
+        c
+        for c in repos.cities.list(included_only=True)
+        if c.slug not in exclude and (only is None or c.slug in only)
+    ]
     city_states = {c.slug: c.state for c in cities}
     rows = repos.daily_counts.panel(offense_group, start, end, sorted(city_states))
     return build_panel(rows, city_states, state_exposure(repos, game), granularity)

@@ -193,6 +193,14 @@ def ingest_cities_cmd(
             help="Pull full history (2011-01-01 for GTA V-eligible cities); resumable.",
         ),
     ] = False,
+    until: Annotated[
+        str | None,
+        typer.Option(
+            "--until",
+            help="End date YYYY-MM-DD for a bounded historical pull (e.g. the GTA V window); "
+            "skips the freshness record.",
+        ),
+    ] = None,
     today: Annotated[
         str | None, typer.Option("--today", help="Treat this date as today (default: UTC today).")
     ] = None,
@@ -228,6 +236,7 @@ def ingest_cities_cmd(
         today=dt.date.fromisoformat(today) if today else dt.datetime.now(dt.UTC).date(),
         mode="backfill" if backfill else "incremental",
         since=dt.date.fromisoformat(since) if since else None,
+        until=dt.date.fromisoformat(until) if until else None,
     )
     token = settings.socrata_app_token.get_secret_value() if settings.socrata_app_token else None
 
@@ -519,6 +528,184 @@ def ingest_trends_cmd(
     finally:
         engine.dispose()
     raise typer.Exit(1 if failed else 0)
+
+
+@app.command("analyze")
+def analyze_cmd(
+    game: Annotated[str, typer.Option("--game", help="GTA6 or GTAV.")] = "GTA6",
+    city: Annotated[
+        list[str] | None, typer.Option("--city", help="Only these slugs (repeatable).")
+    ] = None,
+    offense: Annotated[
+        list[str] | None, typer.Option("--offense", help="Only these offense groups (repeatable).")
+    ] = None,
+    today: Annotated[
+        str | None, typer.Option("--today", help="Treat this date as today (default: UTC today).")
+    ] = None,
+    n_random: Annotated[
+        int, typer.Option("--placebo-random", help="Random placebo dates per game.")
+    ] = 20,
+    n_jobs: Annotated[int, typer.Option("--jobs", help="Parallel workers (-1 = all cores).")] = -1,
+    report: Annotated[
+        Path | None,
+        typer.Option("--report", help="Also write a neutral Markdown findings report here."),
+    ] = None,
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """Run Models A, B, C, placebos, pooling, and verdicts for one game; save to model_results."""
+    import datetime as dt
+
+    from gta6fx.analyze import (
+        ALL_OFFENSES,
+        AnalyzeConfig,
+        analysis_cities,
+        analyze_game,
+        new_run_id,
+    )
+    from gta6fx.config.games import game_config
+    from gta6fx.config.registry import default_cities
+    from gta6fx.db.postgres import make_engine, postgres_repos
+    from gta6fx.db.records import RunRecord
+    from gta6fx.ingest.city_ingest import load_packaged_verified
+    from gta6fx.publish_text import findings_markdown, fmt_effect
+
+    try:
+        cfg = game_config(game)
+    except KeyError as exc:
+        typer.echo(f"error: {exc.args[0]}", err=True)
+        raise typer.Exit(2) from exc
+    offenses = tuple(offense) if offense else ALL_OFFENSES
+    unknown = [o for o in offenses if o not in ALL_OFFENSES]
+    if unknown:
+        typer.echo(f"error: unknown offense group(s): {', '.join(unknown)}", err=True)
+        raise typer.Exit(2)
+    now = dt.datetime.now(dt.UTC)
+    day = dt.date.fromisoformat(today) if today else now.date()
+    config = AnalyzeConfig(offenses=offenses, placebo_n_random=n_random, n_jobs=n_jobs)
+
+    try:
+        engine = make_engine(_db_url(database_url))
+        repos = postgres_repos(engine)
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    run_id = new_run_id(now, cfg.game.value)
+    try:
+        try:
+            cities = analysis_cities(
+                cfg, load_packaged_verified(), default_cities(), repos.freshness,
+                today=day, only=city,
+            )  # fmt: skip
+        except KeyError as exc:
+            typer.echo(f"error: {exc.args[0]}", err=True)
+            raise typer.Exit(2) from exc
+        repos.runs.start(RunRecord(run_id, now, "running", config_hash=config.digest()))
+        typer.echo(
+            f"run {run_id}: {cfg.game.value}, {len(cities)} cities, {len(offenses)} offenses"
+        )
+        try:
+            result = analyze_game(repos, cfg, cities, today=day, run_id=run_id, config=config)
+        except Exception as exc:
+            repos.runs.finish(
+                run_id, status="failed", finished_at=dt.datetime.now(dt.UTC),
+                error=f"{type(exc).__name__}: {exc}"[:500],
+            )  # fmt: skip
+            raise
+        repos.runs.finish(run_id, status="succeeded", finished_at=dt.datetime.now(dt.UTC))
+    finally:
+        engine.dispose()
+
+    typer.echo(
+        f"status {result.status.value}, day {result.days_post_launch}, "
+        f"data through {result.data_through}"
+    )
+    for o in offenses:
+        if o in result.national:
+            typer.echo(f"  national {o:22} {fmt_effect(result.national[o])}")
+    for c in cities:
+        e = result.effects.get((c.slug, "all_total"))
+        if e is not None:
+            typer.echo(f"  {c.slug:31} {fmt_effect(e)}")
+    typer.echo(f"saved {len(result.records)} result records")
+    if report is not None:
+        registry = default_cities()
+        names = [(c.slug, registry.get(c.slug).name, c.state) for c in cities]
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(
+            findings_markdown(
+                title=f"{cfg.game.value} launch: findings",
+                launch=cfg.launch_date.isoformat(),
+                data_through=result.data_through.isoformat(),
+                window_days=result.days_post_launch,
+                cities=names,
+                national=result.national,
+                city_effects=result.effects,
+                did=result.did,
+                placebo_fpr=result.placebo.fpr_model_a if result.placebo else None,
+                n_placebos=result.placebo.n_placebos if result.placebo else 0,
+                generated=f"{day.isoformat()} (run {run_id})",
+            ),
+            encoding="utf-8",
+        )
+        typer.echo(f"wrote {report}")
+
+
+@app.command("summarize")
+def summarize_cmd(
+    game: Annotated[str, typer.Option("--game", help="GTA6 or GTAV.")] = "GTAV",
+    run_id: Annotated[
+        str | None,
+        typer.Option("--run-id", help="Analysis run to summarize (default: latest succeeded)."),
+    ] = None,
+    no_ai: Annotated[
+        bool, typer.Option("--no-ai", help="Force deterministic templates (no OpenAI calls).")
+    ] = False,
+    database_url: DatabaseUrlOption = None,
+) -> None:
+    """Summaries for one run's results: AI (cached, validated, budget-capped) or templates."""
+    from gta6fx.config.registry import default_cities
+    from gta6fx.config.settings import Settings
+    from gta6fx.db.postgres import make_engine, postgres_repos
+    from gta6fx.summarize import build_service, units_from_results
+    from gta6fx_contracts import Game
+
+    try:
+        g = Game(game.upper())
+    except ValueError as exc:
+        typer.echo(f"error: unknown game {game!r} (GTA6 or GTAV)", err=True)
+        raise typer.Exit(2) from exc
+    settings = Settings()
+    try:
+        engine = make_engine(_db_url(database_url))
+        repos = postgres_repos(engine)
+    except Exception as exc:
+        raise _db_fail(exc) from exc
+    try:
+        try:
+            if run_id is None:
+                latest = repos.runs.latest("succeeded")
+                run_id = latest.run_id if latest else None
+            records = repos.results.list(run_id, g.value) if run_id else []
+        except Exception as exc:
+            raise _db_fail(exc) from exc
+        if not records:
+            typer.echo(f"error: no {g.value} results for run {run_id}; pass --run-id", err=True)
+            raise typer.Exit(1)
+        names = {c.slug: c.name for c in default_cities().cities}
+        units = units_from_results(records, g, names)
+        key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
+        service = build_service(
+            summaries=repos.ai_summaries, usage=repos.ai_usage, api_key=key,
+            model=settings.openai_model, budget_usd=settings.openai_monthly_budget_usd,
+            run_id=run_id, no_ai=no_ai,
+        )  # fmt: skip
+        typer.echo(f"run {run_id}: {len(units)} {g.value} summaries")
+        for u in units:
+            s = service.summarize(u)
+            typer.echo(f"[{s.source.value}] {u.kind} {u.area}: {s.text}")
+    finally:
+        engine.dispose()
+    outcomes = ", ".join(f"{k} {v}" for k, v in sorted(service.stats.items()))
+    typer.echo(f"outcomes: {outcomes}; cost this run ${service.spent_usd:.6f}")
 
 
 def _version_callback(value: bool) -> None:

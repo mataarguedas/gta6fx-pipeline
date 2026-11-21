@@ -20,7 +20,7 @@ Pure functions: no I/O.
 """
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -156,8 +156,8 @@ def pool_city_effects(
     )
 
 
-def pool_placebo_effects(
-    by_date: Mapping[object, Sequence[CityEstimate]],
+def pool_placebo_effects[K: Hashable](
+    by_date: Mapping[K, Sequence[CityEstimate]],
     *,
     min_cities: int = 2,
     level: float = 0.95,

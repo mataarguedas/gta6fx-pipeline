@@ -125,6 +125,14 @@ def test_backfill_window() -> None:
     assert plan_window(c, True, opts, None) == (D(2011, 1, 1), TODAY)  # GTA V eligible
 
 
+def test_until_caps_the_window() -> None:
+    c = ingest_city(history_start="2019-03-15")
+    gtav = IngestOptions(today=TODAY, mode="backfill", until=D(2013, 12, 31))
+    assert plan_window(c, True, gtav, None) == (D(2011, 1, 1), D(2013, 12, 31))
+    later = IngestOptions(today=TODAY, until=D(2030, 1, 1))  # never past today
+    assert plan_window(c, False, later, None)[1] == TODAY
+
+
 # ---------------------------------------------------------------- end to end (in memory)
 
 
@@ -336,3 +344,21 @@ def test_cli_rejects_unknown_city() -> None:
     result = CliRunner().invoke(app, ["ingest", "cities", "--city", "atlantis"])
     assert result.exit_code == 2
     assert "not an included city" in result.output
+
+
+def test_bounded_historical_pull_skips_freshness(archive: RawArchive) -> None:
+    """A GTA V-window backfill (``until`` < today) stores counts but no freshness row, so
+    the live analysis does not see the city as stale."""
+    repos = memory_repos()
+    rows: list[Row] = [("a1", D(2013, 9, 20), "ROB")]
+    summary = run(
+        repos, archive, {"testville": FakeAdapter(rows)}, gtav=True, mode="backfill",
+        since=D(2013, 9, 1), until=D(2013, 9, 30),
+    )  # fmt: skip
+    (res,) = summary.results
+    assert res.ok
+    assert (res.start, res.end) == (D(2013, 9, 1), D(2013, 9, 30))
+    assert series(repos, "testville", "robbery", D(2013, 9, 20), D(2013, 9, 20)) == {
+        D(2013, 9, 20): 1
+    }
+    assert repos.freshness.latest(FRESHNESS_SOURCE, "testville") is None

@@ -301,7 +301,7 @@ Done when: tests green and runtime of a 20-city weekly panel < 10s.
 
 ---
 
-## Prompt 14 — GTA V (2013) historical analysis
+## Prompt 14 — GTA V (2013) historical analysis — ✅ DONE (2026-11-21; Model C insufficient for GTA V: 6 eligible cities in 6 states < 8)
 
 ```
 Read CLAUDE.md §4–§5 and PRD.md §1.1 (G4), §3, §4.3 (gtav_eligible), §7.1 (/gta-v).
@@ -322,7 +322,7 @@ Done when: real GTA V results exist locally and the findings doc is committed.
 
 ---
 
-## Prompt 15 — OpenAI summaries: grounded, cached, budget-capped
+## Prompt 15 — OpenAI summaries: grounded, cached, budget-capped — ✅ DONE (2026-11-21; live run with a real key on the GTA V results pending)
 
 ```
 Read CLAUDE.md §1 (rule 3), §4–§5 and PRD.md §6, §5.8.

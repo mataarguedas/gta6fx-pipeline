@@ -47,6 +47,7 @@ class IngestOptions:
     today: dt.date
     mode: Mode = "incremental"
     since: dt.date | None = None
+    until: dt.date | None = None  # bounded (historical) pull, e.g. the GTA V window
     repull_days: int = REPULL_DAYS
     stale_after_days: int = STALE_AFTER_DAYS
 
@@ -115,8 +116,9 @@ def plan_window(
     opts: IngestOptions,
     last_ingested: dt.date | None,
 ) -> tuple[dt.date, dt.date]:
-    """[start, end] of the pull. Incremental starts are rounded down to a month start."""
-    end = opts.today
+    """[start, end] of the pull. Incremental starts are rounded down to a month start;
+    ``until`` caps the end (never later than today)."""
+    end = min(opts.today, opts.until) if opts.until is not None else opts.today
     if opts.mode == "backfill":
         start = GTAV_HISTORY_START if gtav_eligible else (city.history_start or GTAV_HISTORY_START)
         if opts.since is not None:
@@ -257,7 +259,10 @@ def ingest_cities(
             )
         except Exception as exc:  # one city must never abort the others
             res = CityIngestResult(slug=city.slug, ok=False, status="error", error=_error_text(exc))
-        _record_freshness(freshness_repo, cities_repo, city, res, now())
+        if opts.until is None or opts.until >= opts.today:
+            # A bounded historical pull says nothing about current freshness: recording it
+            # would make the city look stale to the live analysis.
+            _record_freshness(freshness_repo, cities_repo, city, res, now())
         results.append(res)
         if on_result is not None:
             on_result(res)

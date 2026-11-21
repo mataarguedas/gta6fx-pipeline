@@ -19,7 +19,7 @@ You are working on a portfolio web app that estimates **whether reported US crim
 ```
 .
 ├── PRD.md  CLAUDE.md  PROMPTS.md  DESIGN.md
-├── docs/                      # generated + hand-written reports (city-verification.md, runbooks)
+├── docs/                      # generated + hand-written reports (city-verification.md, gtav-findings.md, runbooks)
 ├── contracts/                 # pydantic models = source of truth for published JSON
 │   ├── gta6fx_contracts/      # python package (imported by pipeline)
 │   ├── schema/                # generated JSON Schema (committed)
@@ -28,15 +28,17 @@ You are working on a portfolio web app that estimates **whether reported US crim
 ├── pipeline/
 │   ├── src/gta6fx/
 │   │   ├── cli.py             # `gta6fx` Typer CLI
-│   │   ├── config/            # settings, cities.yaml (+ generated cities.verified.yaml), offenses.yaml, population.csv (generated), registry.py
+│   │   ├── config/            # settings, cities.yaml (+ generated cities.verified.yaml), offenses.yaml, population.csv (generated), registry.py, games.py (GameConfig presets GTA6/GTAV), summaries.yaml (OpenAI price table, token cap, banned terms)
 │   │   ├── cities_verify.py   # PRD §4.3 inclusion rules, verified file + report
 │   │   ├── sources.py         # data-source attribution registry (bundle.sources)
 │   │   ├── db/                # SQLAlchemy models, records, repository Protocols + postgres/memory impls, migrations/
 │   │   ├── ingest/            # http.py, base.py (CityAdapter + DatasetProbe), socrata, arcgis, sql_portals (ckan, carto), adapters.py, archive.py (raw Parquet), city_ingest.py; rtci.py, fbi.py, census.py, national.py, trends.py
 │   │   ├── transform/         # mapping.py (offense map), aggregation, sanity.py (FBI check), calendar.py (features, pre/post split, app status), granularity.py, did_panel.py (Model C panel from repos)
 │   │   ├── models/            # common.py, its.py, bsts.py, did.py, placebo.py, pooling.py, verdict.py
-│   │   ├── summarize/         # openai client, prompt templates, grounding validator, templates
+│   │   ├── summarize/         # units.py (SummaryUnit from results), openai_client.py, prompts.py (PROMPT_VERSION), validator.py (grounding), templates.py (fallbacks), service.py (cache + budget), config.py
 │   │   ├── publish/           # bundle builder, atomic publish, revalidate webhook
+│   │   ├── analyze.py         # game-agnostic analysis: A/B/C, placebos, pooling, verdicts -> ResultsRepo
+│   │   ├── publish_text.py    # neutral plain-text/Markdown formatting of estimates (CLI, findings reports)
 │   │   └── orchestrate.py     # nightly run graph
 │   ├── scripts/               # demo_bsts.py (Model A on one synthetic series)
 │   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/ (generators.py: seeded NB counts with known effects; runners.py: parallel sims, multi-city + placebo runners; panel.py: city x week DiD panels)
@@ -66,6 +68,7 @@ uv run gta6fx cities verify               # LIVE: apply PRD §4.3 rules; writes 
 uv run gta6fx cities verify --city denver # LIVE: check one city, print only
 uv run gta6fx ingest cities              # LIVE: incremental pull (last date - 60d re-pull) -> raw Parquet + daily_counts
 uv run gta6fx ingest cities --city chicago --backfill   # LIVE: full history (2011 if GTA V eligible), resumable
+uv run gta6fx ingest cities --backfill --since 2011-01-01 --until 2013-12-31 --city chicago  # LIVE: bounded GTA V window (no freshness row)
 uv run gta6fx ingest national            # LIVE: RTCI monthly (skips if fetched this month; --force) + Census population
 uv run gta6fx ingest national --fbi      # LIVE: + FBI CDE annual counts (FBI_API_KEY) and docs/fbi-sanity.md
 uv run gta6fx ingest census --refresh    # LIVE: rebuild config/population.csv from Census PEP
@@ -73,6 +76,9 @@ uv run gta6fx ingest trends              # LIVE: Google Trends by state, pre/pos
 uv run gta6fx ingest trends --from-csv geoMap.csv --game GTAV --window post  # manual import (docs/trends-manual-import.md)
 uv run pytest -m slow                     # full-size statistical simulations (~13 min; BSTS + placebos use all cores)
 uv run python pipeline/scripts/demo_bsts.py --effect -0.10   # Model A demo on a synthetic series
+uv run gta6fx analyze --game GTAV --report docs/gtav-findings.md   # Models A/B/C + placebos + verdicts -> model_results (+ findings doc)
+uv run gta6fx summarize --game GTAV --run-id <RUN_ID>   # summaries for a run (OpenAI if key+model set; cached; budget-capped)
+uv run gta6fx summarize --game GTAV --no-ai              # deterministic templates only, no OpenAI calls
 uv run gta6fx --help                      # CLI
 uv run gta6fx run nightly --dry-run       # full run without publish/OpenAI
 uv run gta6fx contracts export            # regenerate JSON Schema + TS/Zod types (needs apps/web installed)

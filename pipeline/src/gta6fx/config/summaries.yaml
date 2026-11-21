@@ -1,0 +1,44 @@
+# AI summary settings (PRD §6). Edit prices when OpenAI changes them; the service
+# refuses to call a model that is not listed here (it cannot enforce the budget otherwise).
+#
+# Prices: USD per 1M tokens, standard (non-batch) tier, short context.
+# Verified live on 2026-11-21 at https://developers.openai.com/api/docs/pricing
+# Default model (.env.example OPENAI_MODEL): gpt-5-nano, the cheapest listed.
+
+prices:
+  gpt-5-nano:
+    input_per_mtok: 0.05
+    output_per_mtok: 0.40
+    reasoning_effort: minimal   # GPT-5 family: reasoning tokens bill as output; keep them minimal
+  gpt-5-mini:
+    input_per_mtok: 0.25
+    output_per_mtok: 2.00
+    reasoning_effort: minimal
+  gpt-4o-mini:
+    input_per_mtok: 0.15
+    output_per_mtok: 0.60
+  gpt-4.1-mini:
+    input_per_mtok: 0.40
+    output_per_mtok: 1.60
+
+# Upper bound on completion tokens per call (includes reasoning tokens). Bounds the
+# worst-case cost of one call: 1000 * $0.40 / 1M = $0.0004 on gpt-5-nano.
+max_completion_tokens: 1000
+
+# Case-insensitive, matched on word boundaries (PRD §5.8, §6; CLAUDE.md §1 rule 1).
+banned_terms:
+  - caused
+  - causes
+  - causing
+  - cause
+  - proves
+  - proved
+  - proof
+  - because of GTA
+  - because of the game
+  - due to GTA
+  - GTA 6 is making
+  - GTA V made
+  - is making people
+
+max_words: 60
