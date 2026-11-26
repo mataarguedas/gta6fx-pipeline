@@ -13,6 +13,8 @@
  *   Small "Updated" markers on dark surfaces use this lighter copper (5.7:1).
  * - capsule: the Dark Pricing Capsule fill, rgba(66,66,69,0.72), as a named token.
  * - Data colors are aliases of palette colors so charts and badges share one meaning.
+ * - text-display-sm (56px): the 80px display number does not fit a 390px phone
+ *   ("Day 11 of 28"), so phones step down to DESIGN.md's 56px display size.
  */
 @theme {
   /* Colors */
@@ -78,6 +80,11 @@
   --text-section-title--line-height: 1.1;
   --text-section-title--letter-spacing: -0.12px;
   --text-section-title--font-weight: 600;
+  /* 56px is DESIGN.md's measured display step below 80px; used for the hero number on phones. */
+  --text-display-sm: 56px;
+  --text-display-sm--line-height: 1.07;
+  --text-display-sm--letter-spacing: -0.84px;
+  --text-display-sm--font-weight: 600;
   --text-display: 80px;
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -1.2px;

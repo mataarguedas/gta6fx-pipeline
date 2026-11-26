@@ -135,3 +135,46 @@ export function headlineStatement(nCities: number): string {
     `Estimated change in reported crime across ${nCities} US cities since ${GAME_NAME} launched.`,
   );
 }
+
+// ------------------------------------------------------------------ pre-launch countdown
+
+/** "4 days" / "1 day" / "Launch day" for the pre-launch display number. */
+export function countdownText(daysToLaunch: number): string {
+  if (daysToLaunch <= 0) return guard("Launch day");
+  return guard(`${daysToLaunch} ${daysToLaunch === 1 ? "day" : "days"}`);
+}
+
+/** "until GTA 6 launches on Nov 19, 2026 (as of Nov 15, 2026)." */
+export function countdownStatement(launchIso: string, asOfIso: string): string {
+  return guard(`until ${GAME_NAME} launches on ${formatDate(launchIso)} (as of ${formatDate(asOfIso)}).`);
+}
+
+export function summarySourceNote(source: "ai" | "template"): string {
+  return guard(source === "ai" ? "AI summary" : "Auto summary");
+}
+
+// ------------------------------------------------------------------ map
+
+export function exposureLegendTitle(window: "pre" | "post"): string {
+  return guard(
+    window === "pre"
+      ? `${GAME_NAME} search interest by state, 8 weeks before launch (Google Trends, 0–100)`
+      : `${GAME_NAME} search interest by state since launch (Google Trends, 0–100)`,
+  );
+}
+
+export const NO_EXPOSURE_DATA = "No data";
+export const NOT_YET_ESTIMATED = "Not yet estimated";
+export const STALE_DATA = "Stale data";
+export const STALE_NOTE = "Stale data, excluded from the national estimate";
+
+/** Screen-reader summary of the map figure (PRD §7.3). */
+export function mapSummary(nCities: number, window: "pre" | "post", status: AppStatus): string {
+  const dots =
+    status === "estimating"
+      ? "Dots mark cities, sized by population and colored by verdict: blue for an estimated decrease, grey for no detectable change, yellow for an estimated increase."
+      : "Dots mark cities, sized by population. Verdicts appear once estimates are available.";
+  return guard(
+    `Map of US states shaded by ${GAME_NAME} search interest (${window === "pre" ? "pre-launch window" : "since launch"}), lighter meaning higher interest. ${dots} ${nCities} cities are shown; use "View as table" for the same data as text.`,
+  );
+}

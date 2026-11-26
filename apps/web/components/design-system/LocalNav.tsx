@@ -26,7 +26,10 @@ export function LocalNav({
         aria-label={`${label} sections`}
         className="mx-auto flex max-w-[1024px] items-center gap-16 rounded-navigation bg-graphite px-20 py-10 shadow-subtle"
       >
-        <span className="shrink-0 font-display text-product-label text-porcelain">{label}</span>
+        {/* Phones: a 14px label so label + CTA fit 390px; truncation is the last resort. */}
+        <span className="min-w-0 truncate font-display text-product-label text-porcelain max-sm:text-body-strong">
+          {label}
+        </span>
         <ul className="flex min-w-0 flex-1 items-center gap-20 overflow-x-auto text-section-nav text-porcelain/80 max-md:hidden">
           {links.map((l) => (
             <li key={l.href} className="shrink-0">

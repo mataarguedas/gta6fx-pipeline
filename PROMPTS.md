@@ -397,7 +397,7 @@ Done when: `DATA_SOURCE=fixture FIXTURE_STATE=estimating pnpm dev` shows the she
 
 ---
 
-## Prompt 18 — Home hero: US map → headline number
+## Prompt 18 — Home hero: US map → headline number — ✅ DONE (2026-11-26)
 
 ```
 Read DESIGN.md (Hero Product Stage, Dark Pricing Capsule, Do's and Don'ts), CLAUDE.md §4 (Design: data colors), PRD.md §7.2 items 1–4, §7.3, §7.4, §5.7.

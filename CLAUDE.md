@@ -19,7 +19,7 @@ You are working on a portfolio web app that estimates **whether reported US crim
 ```
 .
 ├── PRD.md  CLAUDE.md  PROMPTS.md  DESIGN.md
-├── docs/                      # generated + hand-written reports (city-verification.md, gtav-findings.md, runbooks)
+├── docs/                      # generated + hand-written reports (city-verification.md, gtav-findings.md, runbooks), screenshots/ (per-prompt UI captures)
 ├── contracts/                 # pydantic models = source of truth for published JSON
 │   ├── gta6fx_contracts/      # python package (imported by pipeline)
 │   ├── schema/                # generated JSON Schema (committed)
@@ -44,8 +44,8 @@ You are working on a portfolio web app that estimates **whether reported US crim
 │   └── tests/                 # unit/, integration/, fixtures/http/<adapter>/<city>.json (recorded HTTP), synthetic/ (generators.py: seeded NB counts with known effects; runners.py: parallel sims, multi-city + placebo runners; panel.py: city x week DiD panels)
 ├── apps/web/                  # Next.js App Router + TS + Tailwind v4
 │   ├── app/                   # routes: /, /city/[slug], /gta-v, /methodology, /about, /api/revalidate
-│   ├── components/            # design-system/ (GlobalNav, LocalNav, pills, PriceCapsule, FeatureTile, CarbonPanel, PaleCard, NewMarker, VerdictBadge, MethodsAgreementBadge), charts/, map/, sections/ (SiteFooter, ...)
-│   ├── lib/                   # data.ts ('use cache' + cacheTag "bundle"; remote|fixture), format.ts, copy.ts (banned terms), revalidate.ts, site.ts, generated/ (types + zod)
+│   ├── components/            # design-system/ (GlobalNav, LocalNav, pills, PriceCapsule, FeatureTile, CarbonPanel, PaleCard, NewMarker, VerdictBadge, MethodsAgreementBadge), charts/, map/ (UsMap server shell + MapInteractive client dots/tooltip/table + MapLegend), sections/ (SiteFooter, Headline, ...)
+│   ├── lib/                   # data.ts ('use cache' + cacheTag "bundle"; remote|fixture), format.ts, copy.ts (banned terms), map.ts (projection, state paths, exposure ramp, dot encoding), revalidate.ts, site.ts, generated/ (types + zod)
 │   ├── scripts/               # gen-contracts.mjs (JSON Schema → lib/generated/{types,zod}.ts)
 │   └── tests/                 # vitest unit/component, playwright e2e
 ├── infra/                     # docker-compose.yml, Caddyfile, systemd/, scripts/
@@ -91,7 +91,7 @@ uv run python contracts/scripts/build_fixtures.py  # rebuild canonical fixtures 
 pnpm -C apps/web install
 pnpm -C apps/web lint && pnpm -C apps/web typecheck
 pnpm -C apps/web test                     # vitest
-pnpm -C apps/web test:e2e                 # playwright (fixture data)
+pnpm -C apps/web test:e2e                 # playwright (fixture data): 3 builds/servers, one per app state (estimating :3100 runs all specs; collecting :3101 + pre_launch :3102 run hero*.spec.ts)
 pnpm -C apps/web gen:contracts            # TS/Zod only, from contracts/schema (export calls this)
 DATA_SOURCE=fixture FIXTURE_STATE=estimating pnpm -C apps/web dev
 
@@ -118,7 +118,7 @@ If a command in this list doesn't exist yet, create it as part of the task that 
 - Tailwind v4 `@theme` built from DESIGN.md tokens. **No raw hex values in components.** Use tokens only.
   Tokens live in `app/globals.css` only. `--spacing` is 1px, so spacing utilities read in pixels (`p-16` = 16px). Radii/shadows/text use DESIGN.md names (`rounded-cards`, `shadow-subtle`, `text-display`).
 - Cache Components is on (`next.config.ts`): published data is read with `'use cache'` + `cacheLife` + `cacheTag("bundle")` in `lib/data.ts`, not `fetch(..., { next })`. `revalidateTag` takes two args (`"bundle", "max"`). Dynamic routes have no `dynamicParams`; `/city/[slug]` uses `ensureStatic = "navigation"` + `instant = false` so unknown slugs return a real 404. Read `apps/web/node_modules/next/dist/docs/` before using a Next API (see apps/web/AGENTS.md).
-- Charts: visx. Map: d3-geo `geoAlbersUsa` + `us-atlas` states TopoJSON rendered as SVG.
+- Charts: visx. Map: d3-geo `geoAlbersUsa` + `us-atlas` states TopoJSON rendered as SVG. State paths are computed on the server (`lib/map.ts`); only `MapInteractive` hydrates, so d3/topojson never ship to the browser.
 - Types and Zod schemas are **generated** from `contracts/schema`. Never hand-edit `lib/generated/*`.
 - Number formatting lives in `lib/format.ts` (signed percent with a true minus sign "−", 1 decimal, intervals "−3.8% to +1.5%").
 - All user-facing strings that describe results go through `lib/copy.ts`, which enforces the banned-terms list.

@@ -8,13 +8,18 @@ import {
   BannedCopyError,
   DISCLAIMER,
   collectingStatement,
+  countdownStatement,
+  countdownText,
   dayCounterText,
   estimateText,
   findBanned,
   guard,
   headlineStatement,
+  exposureLegendTitle,
   intervalCapsuleText,
+  mapSummary,
   methodsAgreementLabel,
+  summarySourceNote,
   verdictDescription,
   verdictLabel,
 } from "@/lib/copy";
@@ -108,5 +113,37 @@ describe("no banned terms in web copy or fixture summaries", () => {
       expect(texts.length).toBeGreaterThan(0);
       expect(texts.flatMap(findBanned)).toEqual([]);
     }
+  });
+});
+
+describe("hero copy (Prompt 18)", () => {
+  it("countdown pluralizes and handles launch day", () => {
+    expect(countdownText(4)).toBe("4 days");
+    expect(countdownText(1)).toBe("1 day");
+    expect(countdownText(0)).toBe("Launch day");
+    expect(countdownText(-2)).toBe("Launch day");
+  });
+
+  it("countdown statement names the launch date and the as-of date", () => {
+    expect(countdownStatement("2026-11-19", "2026-11-15")).toBe(
+      "until GTA 6 launches on Nov 19, 2026 (as of Nov 15, 2026).",
+    );
+  });
+
+  it("labels the summary source", () => {
+    expect(summarySourceNote("ai")).toBe("AI summary");
+    expect(summarySourceNote("template")).toBe("Auto summary");
+  });
+
+  it("exposure legend says which window is shown", () => {
+    expect(exposureLegendTitle("pre")).toMatch(/8 weeks before launch/);
+    expect(exposureLegendTitle("post")).toMatch(/since launch/);
+  });
+
+  it("map summary mentions verdict colors only while estimating", () => {
+    expect(mapSummary(10, "post", "estimating")).toMatch(/blue for an estimated decrease/);
+    expect(mapSummary(10, "post", "estimating")).toMatch(/yellow for an estimated increase/);
+    expect(mapSummary(10, "pre", "pre_launch")).toMatch(/Verdicts appear once estimates are available/);
+    expect(mapSummary(10, "pre", "pre_launch")).toMatch(/10 cities are shown/);
   });
 });
