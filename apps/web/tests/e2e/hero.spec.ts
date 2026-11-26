@@ -79,7 +79,7 @@ test("Enter on a dot navigates to the city page", async ({ page }) => {
 test("View as table lists every city", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "View as table" }).click();
-  const table = page.getByRole("table");
+  const table = page.locator("#map").getByRole("table");
   await expect(table).toBeVisible();
   await expect(table.getByRole("row")).toHaveCount(11);
 });

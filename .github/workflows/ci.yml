@@ -170,6 +170,20 @@ jobs:
       - name: Playwright e2e
         run: pnpm test:e2e
 
+      # Reuses the estimating fixture build that Playwright left in .next. Mobile budgets:
+      # performance >= 0.90, accessibility >= 0.95 (PRD §1.3). Reports stay on the runner.
+      - name: Lighthouse CI (mobile budgets)
+        run: pnpm lhci
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: apps/web/.lighthouseci/reports
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4

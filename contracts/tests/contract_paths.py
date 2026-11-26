@@ -11,7 +11,8 @@ SCHEMA_DIR = ROOT / "contracts" / "schema"
 BUNDLE_FIXTURES = sorted(
     p for p in FIXTURES.glob("*.json") if p.name.endswith("bundle.json") or "bundle." in p.name
 )
-SERIES_FIXTURES = sorted(FIXTURES.glob("series/*/*.json"))
+# series/{scope}/... (GTA 6 estimating) plus {collecting,pre_launch,gtav}/series/{scope}/...
+SERIES_FIXTURES = sorted([*FIXTURES.glob("series/*/*.json"), *FIXTURES.glob("*/series/*/*.json")])
 MANIFEST_FIXTURES = sorted(FIXTURES.glob("manifest.*.json"))
 
 

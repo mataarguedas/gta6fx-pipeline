@@ -56,7 +56,7 @@ function Estimating({
         {display}
       </p>
       <p className="max-w-[640px] font-display text-product-label text-porcelain">
-        {headlineStatement(pooledCityCount(bundle.cities))}
+        {headlineStatement(pooledCityCount(bundle.cities), bundle.game)}
       </p>
       <PriceCapsule>{intervalCapsuleText(headline)}</PriceCapsule>
       <p className="max-w-[640px] text-body text-ash">

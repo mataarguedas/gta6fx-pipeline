@@ -20,7 +20,7 @@ const rel = (p: string) => relative(FIXTURES, p);
 
 function schemaFor(path: string) {
   const name = rel(path);
-  if (name.startsWith("series/")) return seriesFileSchema;
+  if (name.startsWith("series/") || name.includes("/series/")) return seriesFileSchema;
   if (name.startsWith("manifest.")) return manifestSchema;
   return resultsBundleSchema;
 }

@@ -30,8 +30,10 @@ export function MapInteractive({
   height,
   summary,
   legend,
+  anchorPrefix,
   children,
 }: {
+  anchorPrefix?: string;
   cities: MapCity[];
   status: AppStatus;
   width: number;
@@ -49,7 +51,10 @@ export function MapInteractive({
   const tableId = `${uid}-table`;
   const active = cities.find((c) => c.slug === activeSlug) ?? null;
 
+  const hrefFor = (slug: string) => (anchorPrefix ? `#${anchorPrefix}${slug}` : ROUTES.city(slug));
+
   function onDotClick(e: MouseEvent<Element>, slug: string) {
+    if (anchorPrefix) return; // in-page anchor: let the browser jump
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     router.push(ROUTES.city(slug));
@@ -76,7 +81,7 @@ export function MapInteractive({
             {cities.map((c) => (
               <a
                 key={c.slug}
-                href={ROUTES.city(c.slug)}
+                href={hrefFor(c.slug)}
                 data-slug={c.slug}
                 data-tone={c.style.tone}
                 aria-label={c.name}
@@ -123,7 +128,7 @@ export function MapInteractive({
           {showTable ? "Hide table" : "View as table"}
         </button>
         <div id={tableId} hidden={!showTable} className="mt-16 overflow-x-auto">
-          {showTable ? <CityTable cities={cities} status={status} /> : null}
+          {showTable ? <CityTable cities={cities} status={status} hrefFor={hrefFor} /> : null}
         </div>
       </div>
     </div>
@@ -174,7 +179,15 @@ function Tooltip({
   );
 }
 
-function CityTable({ cities, status }: { cities: MapCity[]; status: AppStatus }) {
+function CityTable({
+  cities,
+  status,
+  hrefFor,
+}: {
+  cities: MapCity[];
+  status: AppStatus;
+  hrefFor: (slug: string) => string;
+}) {
   const estimating = status === "estimating";
   const th = "px-12 py-8 text-left text-body-strong text-porcelain";
   const td = "px-12 py-8 align-top text-body";
@@ -202,7 +215,7 @@ function CityTable({ cities, status }: { cities: MapCity[]; status: AppStatus })
           return (
             <tr key={c.slug} className="border-b border-steel/60">
               <th scope="row" className={`${td} text-left font-normal`}>
-                <Link href={ROUTES.city(c.slug)} className="text-electric-link hover:underline">
+                <Link href={hrefFor(c.slug)} className="text-electric-link hover:underline">
                   {c.name}, {c.state}
                 </Link>
               </th>

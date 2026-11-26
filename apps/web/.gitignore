@@ -42,6 +42,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# lighthouse ci (local reports; never uploaded)
+/.lighthouseci/
+
 # playwright
 /test-results/
 /playwright-report/

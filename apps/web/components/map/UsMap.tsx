@@ -29,7 +29,17 @@ function statePaths() {
  * Server component: the state shapes render to static SVG here; only the city dots,
  * tooltip, and table toggle hydrate (MapInteractive).
  */
-export function UsMap({ bundle }: { bundle: ResultsBundle }) {
+export function UsMap({
+  bundle,
+  title = PRODUCT_NAME,
+  anchorPrefix,
+}: {
+  bundle: ResultsBundle;
+  /** The page's h1 (the product name on home, the page title on /gta-v). */
+  title?: string;
+  /** When set, dots link to `#${anchorPrefix}${slug}` (a table row) instead of /city pages. */
+  anchorPrefix?: string;
+}) {
   const window = exposureWindow(bundle.status);
   const exposure = new Map(bundle.exposure.map((e) => [e.fips, e]));
   const cities = mapCities(bundle);
@@ -69,16 +79,17 @@ export function UsMap({ bundle }: { bundle: ResultsBundle }) {
         <header className="flex flex-col gap-8">
           <NewMarker>{updatedText(bundle.generated_at)}</NewMarker>
           <h1 id="map-title" className="font-display text-hero-product-name text-porcelain">
-            {PRODUCT_NAME}
+            {title}
           </h1>
-          <p className="max-w-[640px] text-body text-ash">{exposureLegendTitle(window)}.</p>
+          <p className="max-w-[640px] text-body text-ash">{exposureLegendTitle(window, bundle.game)}.</p>
         </header>
         <MapInteractive
           cities={cities}
           status={bundle.status}
           width={MAP_WIDTH}
           height={MAP_HEIGHT}
-          summary={mapSummary(cities.length, window, bundle.status)}
+          summary={mapSummary(cities.length, window, bundle.status, bundle.game)}
+          anchorPrefix={anchorPrefix}
           legend={<MapLegend window={window} status={bundle.status} />}
         >
           {states}

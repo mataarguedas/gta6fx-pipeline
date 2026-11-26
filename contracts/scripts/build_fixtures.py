@@ -617,20 +617,35 @@ WEEKLY = [1.00, 0.97, 0.98, 1.00, 1.06, 1.10, 1.02]  # Mon..Sun
 HOLIDAYS = {date(2026, 11, 26): 0.85, date(2026, 12, 25): 0.82, date(2027, 1, 1): 1.10}
 
 
-def series(rng: random.Random, base: float, effect_pct: float, noise_sd: float) -> SeriesFile:
+def series(
+    rng: random.Random,
+    base: float,
+    effect_pct: float,
+    noise_sd: float,
+    *,
+    start: date = SERIES_START,
+    end: date = SERIES_END,
+    launch: date = GTA6_LAUNCH,
+    through: date | None = None,
+    holidays: dict[date, float] | None = None,
+) -> SeriesFile:
+    """Synthetic daily series. Days after `through` (default: the estimating data-through
+    date) are the reporting-lag buffer; `through=end` publishes no buffer (historical)."""
+    through = EST_THROUGH if through is None else through
+    holidays = HOLIDAYS if holidays is None else holidays
     pts = []
-    total = (SERIES_END - SERIES_START).days
-    d = SERIES_START
-    while d <= SERIES_END:
-        t = (d - SERIES_START).days
-        expected = base * (1 - 0.08 * t / total) * WEEKLY[d.weekday()] * HOLIDAYS.get(d, 1.0)
-        is_post = d >= GTA6_LAUNCH
-        lag = d > EST_THROUGH
+    total = (SERIES_END - SERIES_START).days  # trend slope stays the same for every run date
+    d = start
+    while d <= end:
+        t = (d - start).days
+        expected = base * (1 - 0.08 * t / total) * WEEKLY[d.weekday()] * holidays.get(d, 1.0)
+        is_post = d >= launch
+        lag = d > through
         mult = 1 + effect_pct / 100 if is_post else 1.0
         obs = expected * mult * rng.gauss(1.0, noise_sd)
         if lag:  # late-filed reports not yet in: most recent days least complete
-            obs *= 0.55 + 0.06 * (SERIES_END - d).days
-        days_out = (d - GTA6_LAUNCH).days + 1 if is_post else 0
+            obs *= 0.55 + 0.06 * (end - d).days
+        days_out = (d - launch).days + 1 if is_post else 0
         half = 1.96 * noise_sd * expected * (1 + 0.02 * days_out)
         pts.append(
             SeriesPoint(
@@ -716,6 +731,33 @@ def main() -> None:
         write(OUT / rel, series(rng, base, eff, sd))
         files.append(rel)
     write(OUT / "manifest.estimating.json", manifest(est, files))
+
+    # Appended after every earlier draw so the fixtures above stay byte-identical.
+    # National series for the other two GTA 6 states (served by the web app's fixture mode
+    # from {state}/series/...): each ends on that bundle's run date, with its own lag buffer.
+    write(
+        OUT / "collecting/series/national/all_total.json",
+        series(rng, 3600.0, 0.0, 0.02, end=date(2026, 12, 6), through=date(2026, 11, 29)),
+    )
+    write(
+        OUT / "pre_launch/series/national/all_total.json",
+        series(rng, 3600.0, 0.0, 0.02, end=date(2026, 11, 15), through=date(2026, 11, 7)),
+    )
+    # GTA V: historical, 12 weeks post-launch, no lag buffer (published as gtav/series/...).
+    write(
+        OUT / "gtav/series/national/all_total.json",
+        series(
+            rng,
+            1900.0,
+            0.4,
+            0.025,
+            start=date(2013, 6, 1),
+            end=date(2013, 12, 9),
+            launch=GTAV_LAUNCH,
+            through=date(2013, 12, 9),
+            holidays={date(2013, 11, 28): 0.85, date(2013, 10, 31): 1.08},
+        ),
+    )
 
 
 if __name__ == "__main__":

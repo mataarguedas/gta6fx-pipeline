@@ -71,7 +71,7 @@ describe.each(["pre_launch", "collecting", "estimating"] as const)("home hero (%
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(toggle);
     expect(screen.getByRole("button", { name: "Hide table" })).toHaveAttribute("aria-expanded", "true");
-    const table = screen.getByRole("table");
+    const table = within(mapSection()).getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(11);
     expect(within(table).getByRole("link", { name: "Chicago, IL" })).toHaveAttribute("href", "/city/chicago");
   });
@@ -148,7 +148,7 @@ describe("headline: estimating", () => {
   it("table shows verdicts, intervals, and flags", async () => {
     await renderHome("estimating");
     fireEvent.click(screen.getByRole("button", { name: "View as table" }));
-    const table = screen.getByRole("table");
+    const table = within(mapSection()).getByRole("table");
     const row = (name: string) => within(table).getByRole("link", { name }).closest("tr")!;
     expect(row("Los Angeles, CA")).toHaveTextContent("Decrease");
     expect(row("Los Angeles, CA")).toHaveTextContent(/95% interval/);

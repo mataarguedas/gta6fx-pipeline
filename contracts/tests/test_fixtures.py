@@ -127,16 +127,34 @@ def test_every_estimate_has_interval_and_data_through() -> None:
             assert e.data_through <= bundle.generated_at.date()
 
 
+SERIES_BUNDLE = {
+    "series": "bundle.estimating.json",
+    "collecting": "bundle.collecting.json",
+    "pre_launch": "bundle.pre_launch.json",
+    "gtav": "gtav.bundle.json",
+}
+
+
 def test_series_fixtures_flag_post_and_lag_buffer() -> None:
+    """Each series matches its bundle: post flags from the launch date, and the lag buffer
+    is exactly the trailing days after the bundle's data_through (none for GTA V)."""
+    assert len(SERIES_FIXTURES) >= 7
     for path in SERIES_FIXTURES:
         points = SeriesFile.model_validate_json(path.read_text()).root
-        launch = ResultsBundle.model_validate_json(
-            (FIXTURES / "bundle.estimating.json").read_text()
-        ).launch_date
-        assert all(p.is_post == (p.date >= launch) for p in points), path
+        group = path.relative_to(FIXTURES).parts[0]
+        bundle = ResultsBundle.model_validate_json((FIXTURES / SERIES_BUNDLE[group]).read_text())
+        assert all(p.is_post == (p.date >= bundle.launch_date) for p in points), path
+        assert all(p.is_lag_buffer == (p.date > bundle.data_through) for p in points), path
         lag = [p for p in points if p.is_lag_buffer]
-        assert lag, path
-        assert lag == points[-len(lag) :], f"{path}: lag buffer must be the trailing days"
+        assert lag == points[len(points) - len(lag) :], f"{path}: lag buffer must be trailing"
+        if group == "gtav":
+            assert not lag, path
+            assert points[-1].date == bundle.data_through, path
+        else:
+            assert lag, path
+            assert points[-1].date == bundle.generated_at.date(), path
+        if group == "pre_launch":
+            assert not any(p.is_post for p in points), path
 
 
 BANNED_TERMS = ("caused", "causes", "proves", "because of gta", "gta 6 is making")

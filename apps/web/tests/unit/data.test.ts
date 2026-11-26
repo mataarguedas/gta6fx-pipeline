@@ -37,6 +37,25 @@ describe("fixture mode", () => {
     expect(await getSeries("chicago", "homicide")).toBeNull();
   });
 
+  it.each([
+    ["estimating", "2027-01-20"],
+    ["collecting", "2026-12-06"],
+    ["pre_launch", "2026-11-15"],
+  ] as const)("serves the %s national series (ends on its run date)", async (state, lastDate) => {
+    vi.stubEnv("FIXTURE_STATE", state);
+    const s = await getSeries("national", "all_total");
+    expect(s?.at(-1)?.date).toBe(lastDate);
+  });
+
+  it("serves the GTA V series from gtav/series", async () => {
+    vi.stubEnv("FIXTURE_STATE", "collecting"); // GTA V ignores the GTA 6 state
+    const s = await getSeries("national", "all_total", "GTAV");
+    expect(s?.[0].date).toBe("2013-06-01");
+    expect(s?.some((p) => p.is_lag_buffer)).toBe(false);
+    // City series are GTA 6 estimating only.
+    expect(await getSeries("chicago", "all_total", "GTAV")).toBeNull();
+  });
+
   it("rejects an unknown FIXTURE_STATE", async () => {
     vi.stubEnv("FIXTURE_STATE", "bogus");
     await expect(getBundle()).rejects.toThrow(DataError);

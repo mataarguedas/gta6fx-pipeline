@@ -11,9 +11,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "gen:contracts": "node scripts/gen-contracts.mjs"
+    "gen:contracts": "node scripts/gen-contracts.mjs",
+    "lhci": "DATA_SOURCE=fixture FIXTURE_STATE=estimating lhci autorun"
   },
   "dependencies": {
+    "@visx/scale": "^4.0.0",
+    "@visx/shape": "^4.0.0",
     "d3-geo": "^3.1.2",
     "next": "16.4.6",
     "react": "19.3.0",
@@ -24,6 +27,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",

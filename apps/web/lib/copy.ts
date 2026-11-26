@@ -6,10 +6,15 @@
  * test) and throws outside production, so a bad string fails tests and dev renders.
  */
 
-import type { AppStatus, Effect, Verdict } from "@/lib/generated/types";
+import type { AppStatus, Effect, Game, OffenseGroup, Verdict } from "@/lib/generated/types";
 import { formatDate, formatInterval, formatPct } from "@/lib/format";
 
 export const GAME_NAME = "GTA 6";
+
+/** Plain-text game names only (no logos or trade dress, CLAUDE.md §1.7). */
+export function gameName(game: Game): string {
+  return game === "GTAV" ? "GTA V" : GAME_NAME;
+}
 export const PRODUCT_NAME = "GTA 6 Effect Tracker";
 export const DISCLAIMER = "Not affiliated with Rockstar Games or Take-Two Interactive.";
 
@@ -130,9 +135,9 @@ export function collectingStatement(minDays: number): string {
   );
 }
 
-export function headlineStatement(nCities: number): string {
+export function headlineStatement(nCities: number, game: Game = "GTA6"): string {
   return guard(
-    `Estimated change in reported crime across ${nCities} US cities since ${GAME_NAME} launched.`,
+    `Estimated change in reported crime across ${nCities} US cities since ${gameName(game)} launched.`,
   );
 }
 
@@ -155,11 +160,12 @@ export function summarySourceNote(source: "ai" | "template"): string {
 
 // ------------------------------------------------------------------ map
 
-export function exposureLegendTitle(window: "pre" | "post"): string {
+export function exposureLegendTitle(window: "pre" | "post", game: Game = "GTA6"): string {
+  const name = gameName(game);
   return guard(
     window === "pre"
-      ? `${GAME_NAME} search interest by state, 8 weeks before launch (Google Trends, 0–100)`
-      : `${GAME_NAME} search interest by state since launch (Google Trends, 0–100)`,
+      ? `${name} search interest by state, 8 weeks before launch (Google Trends, 0–100)`
+      : `${name} search interest by state since launch (Google Trends, 0–100)`,
   );
 }
 
@@ -169,12 +175,115 @@ export const STALE_DATA = "Stale data";
 export const STALE_NOTE = "Stale data, excluded from the national estimate";
 
 /** Screen-reader summary of the map figure (PRD §7.3). */
-export function mapSummary(nCities: number, window: "pre" | "post", status: AppStatus): string {
+export function mapSummary(
+  nCities: number,
+  window: "pre" | "post",
+  status: AppStatus,
+  game: Game = "GTA6",
+): string {
   const dots =
     status === "estimating"
       ? "Dots mark cities, sized by population and colored by verdict: blue for an estimated decrease, grey for no detectable change, yellow for an estimated increase."
       : "Dots mark cities, sized by population. Verdicts appear once estimates are available.";
   return guard(
-    `Map of US states shaded by ${GAME_NAME} search interest (${window === "pre" ? "pre-launch window" : "since launch"}), lighter meaning higher interest. ${dots} ${nCities} cities are shown; use "View as table" for the same data as text.`,
+    `Map of US states shaded by ${gameName(game)} search interest (${window === "pre" ? "pre-launch window" : "since launch"}), lighter meaning higher interest. ${dots} ${nCities} cities are shown; use "View as table" for the same data as text.`,
   );
 }
+
+// ------------------------------------------------------------------ charts and panels
+
+export const LAG_BUFFER_LABEL = "Incomplete recent data";
+export const EARLY_LOOK_LABEL = "Early look, not an estimate";
+export const SERIES_UNAVAILABLE = "This series is not published yet.";
+
+export function launchMarkerLabel(game: Game): string {
+  return guard(`${gameName(game)} launch`);
+}
+
+/** Describes what the counterfactual chart draws; deliberately no numbers (no bare estimates). */
+export function counterfactualSummary(input: {
+  firstIso: string;
+  lastIso: string;
+  launchIso: string;
+  game: Game;
+  lagDays: number;
+  hasPost: boolean;
+}): string {
+  const lag = input.lagDays > 0 ? ` The last ${input.lagDays} days are incomplete because reports are still being filed.` : "";
+  const launch = input.hasPost
+    ? ` The ${gameName(input.game)} launch on ${formatDate(input.launchIso)} is marked.`
+    : ` ${gameName(input.game)} launches on ${formatDate(input.launchIso)}, after the last day shown.`;
+  return guard(
+    `Line chart of daily reported incidents from ${formatDate(input.firstIso)} to ${formatDate(input.lastIso)}: observed counts (solid line) against the modeled counterfactual mean (dashed line) and its 95% interval (shaded band).${launch}${lag} A data table with every day follows.`,
+  );
+}
+
+export function didStatement(game: Game): string {
+  return guard(
+    `Estimated change in reported crime associated with one standard deviation higher state-level ${gameName(game)} search interest.`,
+  );
+}
+
+/** Plain-English reading of the event-study pre-trend test (PRD §5.4). */
+export function pretrendNote(p: number): string {
+  const shown = p < 0.001 ? "<0.001" : p < 0.1 ? p.toFixed(3) : p.toFixed(2);
+  return guard(
+    p >= 0.05
+      ? `Pre-trend test p = ${shown}: no evidence that higher- and lower-interest states were already drifting apart before launch.`
+      : `Pre-trend test p = ${shown}: higher- and lower-interest states were already drifting apart before launch, so treat this estimate with caution.`,
+  );
+}
+
+export function didInsufficientNote(nStates: number): string {
+  return guard(
+    `Not enough states to estimate: ${nStates} states have both search-interest data and an included city, and the model needs at least 8.`,
+  );
+}
+
+export function placeboStatement(nPlacebos: number, placeboP: number | null): string {
+  const base = `The same model was re-run on ${nPlacebos} placebo launch dates when no game launched.`;
+  if (placeboP === null) return guard(base);
+  return guard(
+    `${base} ${Math.round(placeboP * 100)}% of them showed a change at least as large as the estimate for the real launch (placebo p = ${placeboP < 0.1 ? placeboP.toFixed(3) : placeboP.toFixed(2)}).`,
+  );
+}
+
+export function falsePositiveStatement(fpr: number): string {
+  return guard(
+    `Model A flagged a change on ${Math.round(fpr * 100)}% of placebo dates (its empirical false-positive rate).`,
+  );
+}
+
+export function notYetEstimatedPanel(minDays: number): string {
+  return guard(`Appears once estimates are available, after ${minDays} complete days of post-launch data.`);
+}
+
+// ------------------------------------------------------------------ offense groups
+
+const OFFENSE_LABEL: Record<OffenseGroup, string> = {
+  homicide: "Homicide",
+  aggravated_assault: "Aggravated assault",
+  robbery: "Robbery",
+  burglary: "Burglary",
+  larceny_theft: "Larceny-theft",
+  motor_vehicle_theft: "Motor vehicle theft",
+  violent_total: "Violent crime (total)",
+  property_total: "Property crime (total)",
+  all_total: "All reported crime",
+};
+
+export function offenseLabel(offense: OffenseGroup): string {
+  return guard(OFFENSE_LABEL[offense]);
+}
+
+/** Display order: the six base groups, then the two aggregates (PRD §4.2). */
+export const OFFENSE_ORDER: readonly OffenseGroup[] = [
+  "homicide",
+  "aggravated_assault",
+  "robbery",
+  "burglary",
+  "larceny_theft",
+  "motor_vehicle_theft",
+  "violent_total",
+  "property_total",
+];

@@ -123,6 +123,16 @@ export async function getManifest(): Promise<Manifest> {
   return required<Manifest>(manifestSchema, "manifest.json", "manifest.estimating.json");
 }
 
+/**
+ * Fixture layout: GTA 6 estimating series under series/ (national + 3 cities), the other
+ * two states' national series under {state}/series/, GTA V under gtav/series/.
+ */
+function seriesFixturePath(path: string, game: "GTA6" | "GTAV"): string {
+  if (game === "GTAV") return path; // already gtav/series/...
+  const state = fixtureState();
+  return state === "estimating" ? path : `${state}/${path}`;
+}
+
 /** One series file, or null if it is not published (e.g. an offense a city cannot map). */
 export async function getSeries(
   scope: string,
@@ -135,7 +145,6 @@ export async function getSeries(
   if (scope !== "national" && !SLUG.test(scope)) throw new DataError(`bad series scope ${scope}`);
   const prefix = game === "GTAV" ? "gtav/" : "";
   const path = `${prefix}series/${scope}/${offense}.json`;
-  // Series fixtures exist for GTA 6 only (national + 3 cities).
-  const raw = await loadJson(path, game === "GTAV" ? `gtav/${path}` : path);
+  const raw = await loadJson(path, seriesFixturePath(path, game));
   return raw === null ? null : validate<SeriesFile>(seriesFileSchema, raw, path);
 }

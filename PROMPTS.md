@@ -429,7 +429,7 @@ Done when: the hero matches DESIGN.md (manual screenshot check at 390px, 1024px,
 
 ---
 
-## Prompt 19 — Panels and secondary pages
+## Prompt 19 — Panels and secondary pages — ✅ DONE (2026-11-26)
 
 ```
 Read DESIGN.md (Highlights Media Frame, Feature Metric Tile, Upgrade Comparison Panel, Pale Comparison Card), PRD.md §7.1, §7.2 item 5–6, §5.6, §5.8. Load the dataviz skill guidance if available before writing chart code.

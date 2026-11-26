@@ -21,7 +21,7 @@ export function CarbonPanel({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={cx("rounded-cards bg-carbon p-24 md:p-48", className)}
+      className={cx("scroll-mt-80 rounded-cards bg-carbon p-24 md:p-48", className)}
     >
       <h2 id={headingId} className="font-display text-section-title text-porcelain max-md:text-hero-product-name">
         {title}

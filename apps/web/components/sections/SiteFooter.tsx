@@ -12,10 +12,11 @@ export function SiteFooter({ sources, manifest }: { sources: readonly Source[]; 
           <h2 id="footer-sources" className="mb-8 font-semibold text-porcelain/80">
             Data sources
           </h2>
-          <ul className="flex flex-wrap gap-x-16 gap-y-4">
+          <ul className="flex flex-wrap gap-x-16 gap-y-8">
             {sources.map((s) => (
               <li key={s.url}>
-                <a href={s.url} className="text-electric-link hover:underline" rel="noopener noreferrer">
+                {/* py-4 + gap-y-8 keep 24px touch targets (Lighthouse target-size). */}
+                <a href={s.url} className="inline-block py-4 text-electric-link hover:underline" rel="noopener noreferrer">
                   {s.name}
                 </a>
               </li>

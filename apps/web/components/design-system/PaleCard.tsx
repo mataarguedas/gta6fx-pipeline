@@ -3,8 +3,19 @@ import { useId, type ReactNode } from "react";
 import { cx } from "./cx";
 
 /** White comparison card, Carbon text, Cobalt links (DESIGN.md "Pale Comparison Card"). Use rarely. */
-export function PaleCard({ title, children, className }: { title: string; children?: ReactNode; className?: string }) {
+export function PaleCard({
+  title,
+  children,
+  className,
+  headingLevel = 3,
+}: {
+  title: string;
+  children?: ReactNode;
+  className?: string;
+  headingLevel?: 2 | 3;
+}) {
   const id = useId();
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article
       aria-labelledby={id}
@@ -13,9 +24,9 @@ export function PaleCard({ title, children, className }: { title: string; childr
         className,
       )}
     >
-      <h3 id={id} className="font-display text-product-label">
+      <Heading id={id} className="font-display text-product-label">
         {title}
-      </h3>
+      </Heading>
       {children ? <div className="mt-8 text-body">{children}</div> : null}
     </article>
   );

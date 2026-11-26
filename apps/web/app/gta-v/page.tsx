@@ -1,27 +1,31 @@
 import type { Metadata } from "next";
 
-import { MethodsAgreementBadge, PriceCapsule } from "@/components/design-system";
-import { dataThroughText, estimateText, intervalCapsuleText } from "@/lib/copy";
-import { getGtavBundle } from "@/lib/data";
+import { LocalNav } from "@/components/design-system";
+import { UsMap } from "@/components/map/UsMap";
+import { Headline } from "@/components/sections/Headline";
+import { ResultsPanels } from "@/components/sections/Panels";
+import { getGtavBundle, getSeries } from "@/lib/data";
+import { HOME_SECTIONS, ROUTES } from "@/lib/site";
 
 export const metadata: Metadata = { title: "GTA V (2013)" };
 
-/** GTA V stub: the same layout as home, fed by the GTA V bundle, lands in Prompt 19. */
+const GTAV_TITLE = "What happened after GTA V (2013)";
+
+/**
+ * The 2013 historical analog (PRD §1.1 G4, §7.1): the home layout fed by the GTA V bundle.
+ * It is always "estimating", so there is no countdown or collecting state. Map dots link to
+ * this page's city table, because /city pages show GTA 6 results.
+ */
 export default async function GtavPage() {
-  const bundle = await getGtavBundle();
-  const h = bundle.headline;
+  const [bundle, series] = await Promise.all([getGtavBundle(), getSeries("national", "all_total", "GTAV")]);
   return (
-    <main id="main" className="mx-auto flex w-full max-w-[1024px] flex-1 flex-col gap-12 px-16 py-48">
-      <h1 className="font-display text-hero-product-name text-porcelain">What happened after GTA V (2013)</h1>
-      {h ? (
-        <>
-          <p className="text-body text-porcelain">{estimateText(h)}</p>
-          <PriceCapsule className="self-start">{intervalCapsuleText(h)}</PriceCapsule>
-          <MethodsAgreementBadge agree={h.methods_agree} />
-          <p className="max-w-[640px] text-body text-ash">{h.summary.text}</p>
-        </>
-      ) : null}
-      <p className="text-body text-ash">{dataThroughText(bundle.data_through)}</p>
-    </main>
+    <>
+      <LocalNav label="GTA V (2013)" links={HOME_SECTIONS} cta={{ href: ROUTES.methodology, label: "Read the methodology" }} />
+      <main id="main" className="flex w-full flex-1 flex-col bg-obsidian">
+        <UsMap bundle={bundle} title={GTAV_TITLE} anchorPrefix="gtav-city-" />
+        <Headline bundle={bundle} />
+        <ResultsPanels bundle={bundle} series={series} />
+      </main>
+    </>
   );
 }
