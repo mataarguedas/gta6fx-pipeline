@@ -1,0 +1,15 @@
+[Unit]
+Description=GTA 6 Effect Tracker nightly pipeline run
+Documentation=file:///srv/gta6fx/app/docs/runbook.md
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+WorkingDirectory=/srv/gta6fx/app
+ExecStart=/srv/gta6fx/app/infra/scripts/nightly.sh
+# A full run is < 45 min (PRD §9); stop anything that hangs well past that.
+TimeoutStartSec=90min
+Nice=5

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the GTA 6 Effect Tracker pipeline daily at 09:00 UTC
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 UTC
+# Catch up after downtime: a missed 09:00 run starts at the next boot.
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

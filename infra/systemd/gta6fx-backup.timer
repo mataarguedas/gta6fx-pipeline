@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the GTA 6 Effect Tracker database daily at 08:30 UTC (before the nightly run)
+
+[Timer]
+OnCalendar=*-*-* 08:30:00 UTC
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

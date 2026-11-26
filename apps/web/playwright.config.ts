@@ -15,6 +15,14 @@ const STATES = [
 
 const url = (port: number) => `http://127.0.0.1:${port}`;
 
+/**
+ * Full-stack mode (E2E_REMOTE=1, CI "fullstack" job): one production build reading real
+ * published JSON from DATA_BASE_URL (the pipeline's dry-run tree behind Caddy). The data
+ * comes from an empty database, so only the data-agnostic remote*.spec.ts files run.
+ */
+const REMOTE = process.env.E2E_REMOTE === "1";
+const REMOTE_PORT = BASE_PORT + 10;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -22,19 +30,42 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { trace: "on-first-retry" },
-  projects: STATES.map(({ state, port }) => ({
-    name: state,
-    use: { ...devices["Desktop Chrome"], baseURL: url(port) },
-    metadata: { fixtureState: state },
-    // Only the hero specs are state-aware; everything else assumes estimating data.
-    testMatch: state === "estimating" ? "**/*.spec.ts" : "**/hero*.spec.ts",
-  })),
-  webServer: STATES.map(({ state, port, distDir }) => ({
-    // Production build gives deterministic, console-error-free pages.
-    command: `pnpm build && pnpm start -p ${port} -H 127.0.0.1`,
-    url: url(port),
-    reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
-    env: { DATA_SOURCE: "fixture", FIXTURE_STATE: state, NEXT_DIST_DIR: distDir },
-  })),
+  projects: REMOTE
+    ? [
+        {
+          name: "remote",
+          use: { ...devices["Desktop Chrome"], baseURL: url(REMOTE_PORT) },
+          testMatch: "**/remote*.spec.ts",
+        },
+      ]
+    : STATES.map(({ state, port }) => ({
+        name: state,
+        use: { ...devices["Desktop Chrome"], baseURL: url(port) },
+        metadata: { fixtureState: state },
+        // Only the hero specs are state-aware; everything else assumes estimating data.
+        testMatch: state === "estimating" ? "**/*.spec.ts" : "**/hero*.spec.ts",
+        testIgnore: "**/remote*.spec.ts",
+      })),
+  webServer: REMOTE
+    ? [
+        {
+          command: `pnpm build && pnpm start -p ${REMOTE_PORT} -H 127.0.0.1`,
+          url: url(REMOTE_PORT),
+          reuseExistingServer: false,
+          timeout: 240_000,
+          env: {
+            DATA_SOURCE: "remote",
+            DATA_BASE_URL: process.env.DATA_BASE_URL ?? "",
+            NEXT_DIST_DIR: ".next-e2e/remote",
+          },
+        },
+      ]
+    : STATES.map(({ state, port, distDir }) => ({
+        // Production build gives deterministic, console-error-free pages.
+        command: `pnpm build && pnpm start -p ${port} -H 127.0.0.1`,
+        url: url(port),
+        reuseExistingServer: !process.env.CI,
+        timeout: 240_000,
+        env: { DATA_SOURCE: "fixture", FIXTURE_STATE: state, NEXT_DIST_DIR: distDir },
+      })),
 });

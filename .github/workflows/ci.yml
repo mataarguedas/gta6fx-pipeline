@@ -191,3 +191,77 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report
           retention-days: 7
+
+  infra:
+    name: Infra (shellcheck, hadolint, compose, Caddy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shellcheck
+        run: shellcheck infra/scripts/*.sh infra/tests/*.sh
+
+      - name: Hadolint
+        run: docker run --rm -i hadolint/hadolint:v2.12.0 < infra/Dockerfile.pipeline
+
+      - name: Compose config (prod)
+        run: infra/tests/compose_check.sh
+
+      - name: Caddy config (CORS, cache headers, 404s)
+        run: infra/tests/caddy_test.sh
+
+  fullstack:
+    name: Full stack (image, dry run, Caddy, Playwright remote)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build pipeline image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/Dockerfile.pipeline
+          load: true
+          tags: gta6fx-pipeline:ci
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image smoke test
+        run: |
+          docker run --rm gta6fx-pipeline:ci --version
+          test "$(docker run --rm --entrypoint id gta6fx-pipeline:ci -u)" = "10001"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/package.json
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+
+      - name: Install web dependencies
+        run: pnpm -C apps/web install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm -C apps/web exec playwright install --with-deps chromium
+
+      - name: Stack test (deploy.sh, nightly.sh, backup.sh against the image)
+        run: infra/tests/stack_test.sh gta6fx-pipeline:ci
+
+      - name: Full-stack e2e (DATA_SOURCE=remote)
+        run: infra/tests/fullstack_e2e.sh gta6fx-pipeline:ci
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-fullstack
+          path: apps/web/playwright-report
+          retention-days: 7

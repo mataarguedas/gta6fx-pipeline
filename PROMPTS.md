@@ -456,7 +456,7 @@ Done when: all pages render for all fixture states and tests + Lighthouse budget
 
 ---
 
-## Prompt 20 — Infrastructure, deployment, and launch checklist
+## Prompt 20 — Infrastructure, deployment, and launch checklist — 🟡 BUILT, LAUNCH PENDING (2026-11-26; infra, CI, and docs done and tested; budget ≤ $5 not confirmed, no VPS yet: see docs/budget.md, docs/launch-checklist.md)
 
 ```
 Read CLAUDE.md §1 (rules 4, 8, 9), §7 and PRD.md §8, §9, §10.

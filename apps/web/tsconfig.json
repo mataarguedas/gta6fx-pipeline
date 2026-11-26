@@ -38,7 +38,9 @@
     ".next-e2e/collecting/types/**/*.ts",
     ".next-e2e/collecting/dev/types/**/*.ts",
     ".next-e2e/pre_launch/types/**/*.ts",
-    ".next-e2e/pre_launch/dev/types/**/*.ts"
+    ".next-e2e/pre_launch/dev/types/**/*.ts",
+    ".next-e2e/remote/types/**/*.ts",
+    ".next-e2e/remote/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

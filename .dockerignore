@@ -1,0 +1,12 @@
+# Build context for infra/Dockerfile.pipeline: only the uv workspace is needed.
+*
+!pyproject.toml
+!uv.lock
+!contracts/pyproject.toml
+!contracts/gta6fx_contracts/**
+!contracts/README*
+!pipeline/pyproject.toml
+!pipeline/src/**
+!pipeline/README*
+**/__pycache__
+**/*.pyc

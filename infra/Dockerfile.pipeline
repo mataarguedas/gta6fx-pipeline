@@ -1,0 +1,46 @@
+# syntax=docker/dockerfile:1.7
+# Pipeline image (PRD §8, Prompt 20): the `gta6fx` CLI with its locked dependencies only.
+# Build from the repo root:  docker build -f infra/Dockerfile.pipeline -t gta6fx-pipeline .
+
+# ---- build: resolve the locked environment into /app/.venv -------------------------
+FROM python:3.12-slim AS build
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /bin/uv
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/app/.venv
+WORKDIR /src
+
+# Dependencies first (cached until uv.lock or a pyproject changes).
+COPY pyproject.toml uv.lock ./
+COPY contracts/pyproject.toml contracts/pyproject.toml
+COPY pipeline/pyproject.toml pipeline/pyproject.toml
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --package gta6fx --no-install-workspace
+
+# Then the two workspace packages, installed non-editable so /app/.venv is self-contained.
+COPY contracts contracts
+COPY pipeline pipeline
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --no-dev --package gta6fx --no-editable
+
+# ---- runtime: venv + non-root user, nothing else -----------------------------------
+FROM python:3.12-slim AS runtime
+ARG GIT_SHA=unknown
+LABEL org.opencontainers.image.title="gta6fx-pipeline" \
+      org.opencontainers.image.description="GTA 6 Effect Tracker nightly pipeline" \
+      org.opencontainers.image.revision="${GIT_SHA}"
+RUN groupadd --system --gid 10001 gta6fx \
+ && useradd --system --uid 10001 --gid gta6fx --home-dir /app --no-create-home gta6fx \
+ && mkdir -p /srv/publish /srv/raw \
+ && chown gta6fx:gta6fx /srv/publish /srv/raw
+COPY --from=build --chown=gta6fx:gta6fx /app/.venv /app/.venv
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PUBLISH_DIR=/srv/publish/v1 \
+    RAW_DIR=/srv/raw \
+    GIT_SHA=${GIT_SHA}
+WORKDIR /app
+USER gta6fx
+ENTRYPOINT ["gta6fx"]
+CMD ["--help"]

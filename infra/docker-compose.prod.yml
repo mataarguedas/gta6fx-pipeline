@@ -1,0 +1,97 @@
+# Production stack on the VPS (PRD §8, Prompt 20). Run from /srv/gta6fx/app:
+#   docker compose -f infra/docker-compose.prod.yml --env-file /srv/gta6fx/.env up -d db caddy
+#   docker compose -f infra/docker-compose.prod.yml --env-file /srv/gta6fx/.env run --rm pipeline run nightly
+#
+# - db: internal network only, never published to the host or the internet.
+# - pipeline: one-shot job (profile "jobs"), started by the systemd timer, never a daemon.
+# - caddy: the only service with published ports (80/443), serving the publish tree read-only.
+# GTA6FX_BASE (default /srv/gta6fx) and GTA6FX_ENV_FILE only change for local stack tests.
+# Distinct from the dev stack (infra/docker-compose.yml, "gta6fx") so the two never share volumes.
+name: gta6fx-prod
+
+x-pipeline-env: &pipeline-env
+  DATABASE_URL: postgresql+psycopg://gta6fx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/gta6fx
+  PUBLISH_DIR: /srv/publish/v1
+  RAW_DIR: /srv/raw
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gta6fx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: gta6fx
+    # Sized for a 2-4 GB VPS shared with the pipeline: daily aggregates are small, so a
+    # modest cache is plenty and leaves memory for pandas/statsmodels during the run.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=16MB
+      - -c
+      - maintenance_work_mem=128MB
+      - -c
+      - max_connections=20
+      - -c
+      - wal_buffers=8MB
+      - -c
+      - random_page_cost=1.1
+    shm_size: 256mb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gta6fx -d gta6fx"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    mem_limit: 1g
+
+  pipeline:
+    image: ${PIPELINE_IMAGE:?set PIPELINE_IMAGE}:${PIPELINE_TAG:-latest}
+    profiles: [jobs]
+    restart: "no"
+    env_file: ${GTA6FX_ENV_FILE:-/srv/gta6fx/.env}
+    environment:
+      <<: *pipeline-env
+      GIT_SHA: ${PIPELINE_TAG:-unknown}
+    volumes:
+      - ${GTA6FX_BASE:-/srv/gta6fx}/publish:/srv/publish
+      - ${GTA6FX_BASE:-/srv/gta6fx}/raw:/srv/raw
+    networks: [internal, egress]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "${GTA6FX_HTTP_PORT:-80}:80"
+      - "${GTA6FX_HTTPS_PORT:-443}:443"
+      - "${GTA6FX_HTTPS_PORT:-443}:443/udp"
+    environment:
+      DATA_DOMAIN: ${DATA_DOMAIN:?set DATA_DOMAIN}
+      CORS_ORIGIN_REGEX: ${CORS_ORIGIN_REGEX:?set CORS_ORIGIN_REGEX}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${GTA6FX_BASE:-/srv/gta6fx}/publish:/srv/publish:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [egress]
+    mem_limit: 256m
+
+networks:
+  internal:
+    internal: true # no route to the outside world
+  egress: {}
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
