@@ -549,5 +549,7 @@ def test_cli_summarize_help_and_bad_game() -> None:
     runner = CliRunner()
     res = runner.invoke(app, ["summarize", "--help"])
     assert res.exit_code == 0
-    assert "--no-ai" in res.output
+    # Typer forces Rich colors when GITHUB_ACTIONS is set, which splits "--no-ai" with ANSI codes.
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", res.output)
+    assert "--no-ai" in plain
     assert runner.invoke(app, ["summarize", "--game", "GTA4"]).exit_code == 2
